@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const root=process.cwd();
+if((process.argv[2]||'community')!=='community') throw Error('This source contains Community only.');
+const output=path.join(root,'releases','community');
+fs.mkdirSync(output,{recursive:true});
+const env={...process.env,VITE_NOOKLING_EDITION:'community'};
+delete env.NOOKLING_LICENSE_ENDPOINT;
+const override=JSON.stringify({productName:'Nookling AI Community',identifier:'com.nookling.ai.community'});
+const result=spawnSync(process.execPath,[path.join(root,'node_modules/@tauri-apps/cli/tauri.js'),'build','--no-bundle','--config',override],{cwd:root,env,stdio:'inherit'});
+if(result.status!==0) throw Error('Community build failed');
+const exe=path.join(process.env.CARGO_TARGET_DIR||path.join(root,'src-tauri/target'),'release/avatar-ai.exe');
+fs.copyFileSync(exe,path.join(output,'Nookling AI Community.exe'));
+fs.copyFileSync('scripts/setup-release-voices.ps1',path.join(output,'Install-Voices.ps1'));
+fs.copyFileSync('scripts/voice-worker.py',path.join(output,'voice-worker.py'));
+fs.writeFileSync(path.join(output,'edition.txt'),'community\n');
+console.log('Community-only release:',output);

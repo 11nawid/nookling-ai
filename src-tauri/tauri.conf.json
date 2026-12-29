@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Nookling AI",
+  "version": "0.1.0",
+  "identifier": "com.nookling.ai.community",
+  "build": {
+    "beforeDevCommand": "npm run dev:desktop-ui",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Nookling AI",
+        "width": 206,
+        "height": 242,
+        "minWidth": 150,
+        "minHeight": 175,
+        "decorations": false,
+        "transparent": true,
+        "backgroundColor": "#00000000",
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": false,
+        "maximizable": false,
+        "visible": false,
+        "dragDropEnabled": false,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "options",
+        "title": "Avatar options",
+        "url": "index.html?options",
+        "width": 230,
+        "height": 390,
+        "decorations": false,
+        "transparent": true,
+        "backgroundColor": "#00000000",
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "resizable": false,
+        "visible": false,
+        "focus": false,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "focus": false,
+        "label": "composer",
+        "shadow": false,
+        "height": 50,
+        "visible": false,
+        "skipTaskbar": true,
+        "url": "index.html?composer",
+        "title": "Message avatar",
+        "width": 272,
+        "backgroundColor": "#00000000",
+        "dragDropEnabled": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "resizable": false,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "focus": false,
+        "label": "bubble",
+        "shadow": false,
+        "height": 152,
+        "visible": false,
+        "skipTaskbar": true,
+        "url": "index.html?bubble",
+        "title": "Avatar reply",
+        "width": 280,
+        "backgroundColor": "#00000000",
+        "dragDropEnabled": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "resizable": false,
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src ipc: http://ipc.localhost"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      }
+    }
+  }
+}

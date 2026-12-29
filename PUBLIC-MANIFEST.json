@@ -1,0 +1,402 @@
+[
+  {
+    "file": ".gitattributes",
+    "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
+  },
+  {
+    "file": ".gitignore",
+    "sha256": "181e3be69c3faf557ad255a8dd4acd6c9caa621b82abb9c746a5723b17d3dde1"
+  },
+  {
+    "file": "branding/logo-horizontal-black.svg",
+    "sha256": "45eaf3b2b5593fc9515f67f116c3e040723067d77b8a5fb253ba19146f7e57d2"
+  },
+  {
+    "file": "branding/logo-horizontal-white.svg",
+    "sha256": "fc16154288d1824757f1db6c6b7c328aa698f694af4e82c0880d931c8cb32e11"
+  },
+  {
+    "file": "CHANGELOG.md",
+    "sha256": "5a690057789b7d4a86486636b3d4f9a66ac1c334181f228e00cbbfe91f399d62"
+  },
+  {
+    "file": "CONTRIBUTING.md",
+    "sha256": "f5c387ded8afea4e7dcd2da7ea77e5bd242a0ddc1054c0d97c9ba8c06d0930f8"
+  },
+  {
+    "file": "docs/CHARACTERS.md",
+    "sha256": "00e1bc6e1ab9782ad14191e2852734e08e5027cfac1f4761c008d2acd346a4e1"
+  },
+  {
+    "file": "docs/community-ci.yml.example",
+    "sha256": "70edaa6d20c7a0568cb4d1d3b4e12732a51ad9704d14275508aa6f2e9603db1d"
+  },
+  {
+    "file": "index.html",
+    "sha256": "91f857b9d03d262b226743919d6b0b260eb88b563782d8085c264e9e465e2f9a"
+  },
+  {
+    "file": "LICENSE",
+    "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+  },
+  {
+    "file": "package-lock.json",
+    "sha256": "5a92050f8157a61c0b4f94cb43386e8f8fb59ed0928d0c6881cd542713eb2ac0"
+  },
+  {
+    "file": "package.json",
+    "sha256": "ebdecad01569c0c0126eb0ac310a787f42970d7fbfc127b15d86fd32749f1b7c"
+  },
+  {
+    "file": "public/assets/previews/blonde.png",
+    "sha256": "eff3a547be7c9793c869e41ce0a610ef4cfe8926c332e5f75753c0adbf70755f"
+  },
+  {
+    "file": "public/assets/previews/cobalt.png",
+    "sha256": "6962bdf6a335a7949130db9ac8635fa9b205c8135622e7a3cdef5a1415cf072f"
+  },
+  {
+    "file": "public/assets/previews/ginger.png",
+    "sha256": "ab5c88bdc5ad1a4f7a9a2fe55f9e51ae22f97d5de1f67fdb6e7839fee2d2007a"
+  },
+  {
+    "file": "public/assets/previews/sunflower.png",
+    "sha256": "ee1182256ad65159ba8af8e2fe144024e8fe02db8f0762bd28026bae7eb13582"
+  },
+  {
+    "file": "public/favicon.ico",
+    "sha256": "15160a277fdb809821791c64c9a19e948bd4ea1fed6e785a0cd5dd2d2991a191"
+  },
+  {
+    "file": "README.md",
+    "sha256": "4a3f5d2bcb831d59a5bb4b114b8f8ca7c4243ba951f6d0db3fbd2802fe6dc5e9"
+  },
+  {
+    "file": "scripts/build-edition.mjs",
+    "sha256": "21d6e2897edb65188f065e45391f91fa75ee54a309fedeb63ff20ed5ce0ce736"
+  },
+  {
+    "file": "scripts/setup-release-voices.ps1",
+    "sha256": "0e77910d2a7d0345061e2e0f36f3f56050cedcccddaba46e166ba730e0ee54f3"
+  },
+  {
+    "file": "scripts/voice-worker.py",
+    "sha256": "52a3c6b66d44a14a4091891c8d51e9556a802c0cf1c32c638a4d5d02e74f68c8"
+  },
+  {
+    "file": "SECURITY.md",
+    "sha256": "c3b4e6c8609bd9935a265404f3053fc446b2bf91462de8d55fcb4b54d1e361f8"
+  },
+  {
+    "file": "src/App.tsx",
+    "sha256": "ce885c270bc570d53fbd441d8d54cc2c2725e45324f73cf64c7d4c6f2ecde38d"
+  },
+  {
+    "file": "src/art/brushes.ts",
+    "sha256": "3a1531faca9f8ef86e23f7abc868fc3fd89f02cd5183a33872531d6680937bb5"
+  },
+  {
+    "file": "src/art/characters.test.ts",
+    "sha256": "8f4c1baad6058472898aad48418f3f3858a3c69bc93f9f90741cdfc1e5128d01"
+  },
+  {
+    "file": "src/art/characters.ts",
+    "sha256": "f883269a88b5d79932f35816165203805c9142080fe346b03c619bd1d58226d6"
+  },
+  {
+    "file": "src/art/editionContent.ts",
+    "sha256": "93597f272581b58eaf4341cbfb1aad8974e954ace7570b667af133d66a8b7af6"
+  },
+  {
+    "file": "src/art/finishBust.ts",
+    "sha256": "9a5b9a522dcb8dbbfec1006ab4ac93db38608e9e0cd753d71541accc657d0d49"
+  },
+  {
+    "file": "src/art/layers.ts",
+    "sha256": "e327558e339ed34e7ab81c6d0c5eb350f40533956e81d50ae6748c1b0c82d6a5"
+  },
+  {
+    "file": "src/art/lipsync.test.ts",
+    "sha256": "eb37a06d2da6d9f24cae83d8fb14b725c1fbdf378698a99eba81765a601ade01"
+  },
+  {
+    "file": "src/art/lipsync.ts",
+    "sha256": "7d18f5c5dee69f3c1771a999cd4578d844069dab819f525d0e99f37e6db0e4f1"
+  },
+  {
+    "file": "src/art/math.test.ts",
+    "sha256": "de3d75620ca5032e4e26616faf4ffa7bbf26da308c5f04614b801246cf1ad79f"
+  },
+  {
+    "file": "src/art/math.ts",
+    "sha256": "f08c6a20059d580ff6bb0684c7bc2620f2e14e032faf9a0ce192bb1941c18ecf"
+  },
+  {
+    "file": "src/art/nativeLipSync.test.ts",
+    "sha256": "769c43a79c5b4eb76c6ea94e6e4d40397a0d674e3bc77767f43bb5d21799f0c1"
+  },
+  {
+    "file": "src/art/nativeLipSync.ts",
+    "sha256": "e4a8d90cc739fe6355cfdc952a2c4f061d6c43c78d2b4de42b55e5f117d578c1"
+  },
+  {
+    "file": "src/art/renderer.ts",
+    "sha256": "aa648de451d8c17605b2858e35708b0548e5abf85a0c6c277ce02c82b354f1a1"
+  },
+  {
+    "file": "src/art/sceneCharacters.ts",
+    "sha256": "e9168de6dc929225890e140210cc8068c8a58ee98ce8c31214132ee3627034ee"
+  },
+  {
+    "file": "src/art/speech.ts",
+    "sha256": "87883f7d10e6177d2e2693b6107cd09d929c7af9362c8b5c8a50ce6887f9f002"
+  },
+  {
+    "file": "src/art/speechPhrases.test.ts",
+    "sha256": "061b573b9970946c6be0a569d2491685238ac32dcec48354c07256dd20fcd5ae"
+  },
+  {
+    "file": "src/art/speechPhrases.ts",
+    "sha256": "8cf637a93b55e270e205998982437a58c713c180c7bb026728a19047013e5a16"
+  },
+  {
+    "file": "src/art/typingSpeech.test.ts",
+    "sha256": "1d745acc0b5c8cf19ce66d7a7b0ee66fba248fa917e73153590c3f4771bbff27"
+  },
+  {
+    "file": "src/art/typingSpeech.ts",
+    "sha256": "45989f47d603b1a1e90c7a415da85c1fca79604a2ab0f275c6fe107afcc5db17"
+  },
+  {
+    "file": "src/art/water.ts",
+    "sha256": "d0030330e10d234e709a0929fb253b2bc966313cda4fbdc277398a1fc39e37dd"
+  },
+  {
+    "file": "src/components/CharacterPreview.tsx",
+    "sha256": "e9fd8d21f0c9bf01f4dcde5269c57a17e24490449c3246896e2d13db50b45e50"
+  },
+  {
+    "file": "src/components/CompanionWindows.tsx",
+    "sha256": "5d5dc3db0b9f9a62e5ca076078cb86d22cfbf8551dc9cde5e6b21f7b03c56b36"
+  },
+  {
+    "file": "src/components/CustomAiPanel.tsx",
+    "sha256": "814b783c3714cfd62b2039652662a9e1e0ad39e2ca2fb56145bf02b7c2ce48b9"
+  },
+  {
+    "file": "src/components/DesktopControls.tsx",
+    "sha256": "7c536ced4330e534b1d61781872a1b76d88157296e6408a8edb0c949e96feb7e"
+  },
+  {
+    "file": "src/components/FeatureSettings.tsx",
+    "sha256": "e44da4de5366c85cd06f133771d695d1267fa5cad630894c5873cd45346e80cd"
+  },
+  {
+    "file": "src/components/LivingPortrait.tsx",
+    "sha256": "f63a67f07514ede2022c37a4636457c29bcba42f23017ab0dcd2e0ee7e58346d"
+  },
+  {
+    "file": "src/components/PortraitControls.tsx",
+    "sha256": "0d66e99335f02f319061ba84502c66aae09c7f30e1b90f607b1d7816b3f2c9ec"
+  },
+  {
+    "file": "src/components/WaterPointer.tsx",
+    "sha256": "b0e67799cda17e8d523f3bfa43ad8740e2f40d3d2d752c38ef84b67ded818863"
+  },
+  {
+    "file": "src/desktop/bridge.ts",
+    "sha256": "445b368427240e888dc23cebcc0d183e279291ce6a7950ede52b879abda919aa"
+  },
+  {
+    "file": "src/desktop/companionMind.test.ts",
+    "sha256": "7d694733879c3c6ce269070969cee786b5de764811365244bf8ecfa504b9ba50"
+  },
+  {
+    "file": "src/desktop/companionMind.ts",
+    "sha256": "b8524f86c96992a1c7f8c3b9e0a54bce8fad5cfdcaf2cb175423d97744a646bf"
+  },
+  {
+    "file": "src/desktop/edition.ts",
+    "sha256": "8a573b4608cfd8959be8417494a42c393e822d36e9559ecdb70e0c7023140bc1"
+  },
+  {
+    "file": "src/desktop/features.test.ts",
+    "sha256": "28d6ee8787f70fbb45ac8e8f6f37bc6364ac20b5a0800b829188d00ee5a55595"
+  },
+  {
+    "file": "src/desktop/graphics.ts",
+    "sha256": "040b21dd5e6f9c1827672f4147e9f2f969f559ba322014651d6d30d771ecc9c4"
+  },
+  {
+    "file": "src/desktop/preferences.test.ts",
+    "sha256": "5ea6794db843245614e412049438bbd4981e64c426f16964efd585b26ebb0761"
+  },
+  {
+    "file": "src/desktop/preferences.ts",
+    "sha256": "a8e96a43ae5984f877d17a8af3a56bf4ab7e7aa194f1bba858bfdb118b787750"
+  },
+  {
+    "file": "src/desktop/shortcuts.ts",
+    "sha256": "4338ef8d9dbbe10c4dedc36574f5ad75fb84a813a4b0f0f7bf069e9284420567"
+  },
+  {
+    "file": "src/desktop/telemetry.ts",
+    "sha256": "ead5570428d3913a7ab48791ce40b757bf0b8544fa3d0489c9097605582338f8"
+  },
+  {
+    "file": "src/desktop/voicePreference.ts",
+    "sha256": "467b1b5165742a07c1a0507bd836ab8f9c52c7c6f7705ae66ac75d352abd5598"
+  },
+  {
+    "file": "src/index.css",
+    "sha256": "76e607186f2d3c2f51468320a21e91a3e53b0c69ea90501b6dd34219ba22ddcf"
+  },
+  {
+    "file": "src/main.tsx",
+    "sha256": "791ce2d507000243757098a366df0358afa21978466c1b31430eb17e99b9120f"
+  },
+  {
+    "file": "src-tauri/build.rs",
+    "sha256": "e452b9daf02354769de9c3f8780eba715dee024ddd48d8dd3f3fffed7ec89a15"
+  },
+  {
+    "file": "src-tauri/capabilities/desktop.json",
+    "sha256": "ab62bb4be7faf4e7700d26fef4444323588c6b2bad7840eca71a95d84b741536"
+  },
+  {
+    "file": "src-tauri/Cargo.lock",
+    "sha256": "4d5dd20358f88798468553929def6096b8ec617240448f5979c1cd258b851bcc"
+  },
+  {
+    "file": "src-tauri/Cargo.toml",
+    "sha256": "fb1e569e2284de6ee9b4bbe9485b3ac5aecfd8548dbe8ebf578bedbd675059a0"
+  },
+  {
+    "file": "src-tauri/icons/128x128.png",
+    "sha256": "e2d7146bf6123c55424f5c451ccf44ce8db5e72898bcd2bdc498bfc9079024aa"
+  },
+  {
+    "file": "src-tauri/icons/128x128@2x.png",
+    "sha256": "27e7c62f7ede53b8e4061ce0368a472570e3331fdf04ec5c8990dc5ddf3e8d46"
+  },
+  {
+    "file": "src-tauri/icons/32x32.png",
+    "sha256": "c859f17cd3d7992d96b0dca47108e3122dca013e0977fce8406bb9c9b2afea07"
+  },
+  {
+    "file": "src-tauri/icons/icon.icns",
+    "sha256": "92c37ef68d9871f6c37ef807c21a4d23bdea0c6694040d6d1b3a00660b080e50"
+  },
+  {
+    "file": "src-tauri/icons/icon.ico",
+    "sha256": "16cd4800855908763f894ac853c1d5f8e7506662ccfd98d5ace03e3d556d2f1e"
+  },
+  {
+    "file": "src-tauri/icons/icon.png",
+    "sha256": "5806ca0d0540c1f43b79b822582959f6fd63fac07f810bf34464c5ecf49e255c"
+  },
+  {
+    "file": "src-tauri/icons/portrait.png",
+    "sha256": "da85e675fd6b3bb4b5272114ae3457415c5763c76cfdf4a7b98517f0ca82e9c2"
+  },
+  {
+    "file": "src-tauri/icons/Square107x107Logo.png",
+    "sha256": "0d9ad5bb711ff8d601094799310b14ade25aaf7d7a6b5ec8b09510da67307353"
+  },
+  {
+    "file": "src-tauri/icons/Square142x142Logo.png",
+    "sha256": "56b334ab968dc6403ad2f94213ae23ab0d277c6455016c5742e8c86079ed79c1"
+  },
+  {
+    "file": "src-tauri/icons/Square150x150Logo.png",
+    "sha256": "466f06bf8dac4921c2b2f6b6360047c0c18a6dcf1c7d8c9a96a4d1d3b78c3037"
+  },
+  {
+    "file": "src-tauri/icons/Square284x284Logo.png",
+    "sha256": "5a7b29e1130435fc879faa6f3b365fb522be5efbc4c0cf9331a6e233e2aa1fe2"
+  },
+  {
+    "file": "src-tauri/icons/Square30x30Logo.png",
+    "sha256": "1464e487a2bf4d44c0af66de94dddbb6c0d59728c5f66bcf982dba87ff0ba3d2"
+  },
+  {
+    "file": "src-tauri/icons/Square310x310Logo.png",
+    "sha256": "dbcde57b2f6d7cb2772c28c7e0cd32667a11807eb58255515da55e1d536a6e68"
+  },
+  {
+    "file": "src-tauri/icons/Square44x44Logo.png",
+    "sha256": "1c2ffb09ba845dbe35950eb397a71b38e811b39a950258c6b4509ecdc0b3e11c"
+  },
+  {
+    "file": "src-tauri/icons/Square71x71Logo.png",
+    "sha256": "4f4d00b70da6f34a78a216e8f2eee3c3d219ce26ea41fd4ec30e59d79c2f79a0"
+  },
+  {
+    "file": "src-tauri/icons/Square89x89Logo.png",
+    "sha256": "d2b0b68f03377fde223369d210f60a4640a2f46885b71b54ec233037e10d0fda"
+  },
+  {
+    "file": "src-tauri/icons/StoreLogo.png",
+    "sha256": "d865232e29e765cb134e31ae8240d910a70558c78e769186ed5ca0742f7f5333"
+  },
+  {
+    "file": "src-tauri/src/ai.rs",
+    "sha256": "5086ae13ef433354d88c501e4f48eb3843504f8fb1cbba22cd23254752a7cd52"
+  },
+  {
+    "file": "src-tauri/src/backup.rs",
+    "sha256": "e7743d71520b2a24f8b274438a49f34b922c6d52a538b7ee3e0fee3d04974145"
+  },
+  {
+    "file": "src-tauri/src/community/diagnostics.rs",
+    "sha256": "13282c900e5edbf6bc62ece696fc3c4e60359cd06a062a56d19433aadde548ee"
+  },
+  {
+    "file": "src-tauri/src/community/edition.rs",
+    "sha256": "6d21ccb81a21f7420eb9d919ab58525deba01bb8398777e51dbc81d8800a3fc7"
+  },
+  {
+    "file": "src-tauri/src/community/licensing.rs",
+    "sha256": "ecd0da3f1fd4691ac46471547f211ef0dc82c156d7a2757227f796f783da35a0"
+  },
+  {
+    "file": "src-tauri/src/community/memory.rs",
+    "sha256": "283eb70f123db9950748f923439bb70381c0086a020efd44fa3755979b272b60"
+  },
+  {
+    "file": "src-tauri/src/custom_ai.rs",
+    "sha256": "a06a26d73e8636f3964d9aba385c9d8a51412f18d09c353ae823069194094994"
+  },
+  {
+    "file": "src-tauri/src/main.rs",
+    "sha256": "ef1d7d94f5824b56056752eab83ded121454de1857233f1a7007e4fca81f3b2e"
+  },
+  {
+    "file": "src-tauri/src/shortcuts.rs",
+    "sha256": "dcbe2bcb852ac6bcba687736e4b24927706c2bd6524686eb250fab05c0f30c8b"
+  },
+  {
+    "file": "src-tauri/src/speech.rs",
+    "sha256": "2c1fa1aba67dfc2b2e223e6995f1faddc0bc26c465bd714a3528daaad862ffa3"
+  },
+  {
+    "file": "src-tauri/tauri.conf.json",
+    "sha256": "5d93d92e7881f095320ec8aec123666888e403d8533e4baebd6c646c88bf1262"
+  },
+  {
+    "file": "THIRD_PARTY_LICENSES.txt",
+    "sha256": "147b889d5469eb031800b2769ebd248782d3d2c877aebfbf1364cc8f74e49124"
+  },
+  {
+    "file": "THIRD_PARTY_NOTICES.md",
+    "sha256": "88f1fd34e072340d1750ec04872197681ba5f5609507ecd19f27dc1ded9b4380"
+  },
+  {
+    "file": "tsconfig.json",
+    "sha256": "f1ddcaf802c5d0bcc6fc612a9a60e5e74a8a0c39927b6fae880a8821cb93d1c0"
+  },
+  {
+    "file": "vite.config.ts",
+    "sha256": "19520a8dfdfa8278a6336e8b3a95ee896169b3da216196356bc60f019c91989c"
+  }
+]
