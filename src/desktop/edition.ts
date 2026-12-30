@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { invoke, isTauri } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-export type Edition = 'community'|'pro'|'developer';
+export type Edition = 'community'|'pro'|'developer'|'tester';
 export type Role = 'community'|'pro'|'tester'|'developer';
 export type EditionState = {build:Edition;mode:Edition;role:Role;permissions:string[]};
 const build:Edition = "community";

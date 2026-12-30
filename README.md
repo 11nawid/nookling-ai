@@ -15,14 +15,18 @@ Nookling AI is a local-first Windows desktop companion. Your avatar follows your
 
 ## First-run setup
 
+![Nookling AI first-run welcome](docs/media/welcome.png)
+
+![Choose your companion in Nookling Setup](docs/media/character-setup.png)
+
 ![Nookling AI setup showing local Qwen, ChatGPT, API and server options](docs/media/onboarding.png)
 
 ## Getting started
 
 1. Download the latest verified Community release from [GitHub Releases](https://github.com/11nawid/nookling-ai/releases), if available.
-2. Open the Windows installer and follow Nookling Setup. Windows 11 x64 and WebView2 are the target platform.
-3. Choose Local Qwen (download the official Qwen model in Setup, or point to a compatible GGUF and optionally its matching vision projector), ChatGPT sign-in, API key, or own server. Test your connection before continuing.
-4. Double-click the avatar to chat; right-click to open characters and settings.
+2. Open the Windows installer. A graphical progress window installs the bundled runtimes without a console window. Windows 11 x64 and WebView2 are the target platform.
+3. Follow the setup wizard: choose your character, test its voice, adjust graphics and accessibility, and set keyboard shortcuts. Then choose Local Qwen (download the official Qwen model in Setup, or point to a compatible GGUF and optionally its matching vision projector), ChatGPT sign-in, API key, or own server. Test your connection before continuing.
+4. Finish setup to launch your avatar. Double-click it to chat, right-click for characters and settings, and reopen the Setup wizard from Settings whenever you need it.
 
 The complete installer includes the local speech runtime, not the large Qwen GGUF model files (about 2.3 GB). Setup downloads the pinned official Qwen files and checks both SHA-256 hashes before saving them. The selected provider must be available; external APIs and ChatGPT/Codex usage are subject to their terms, limits and costs. The installer is unsigned until publisher signing is completed.
 

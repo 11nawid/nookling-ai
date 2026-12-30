@@ -41,7 +41,7 @@ pub fn start(app:AppHandle){
  let mut saved=file(&app).and_then(|p|std::fs::read(p).ok()).and_then(|v|serde_json::from_slice::<Shortcuts>(&v).ok()).unwrap_or_default();
  std::thread::spawn(move||{
   saved.global=match register(&saved){Ok(v)=>v,Err(_)=>{saved=Shortcuts::default();register(&saved).unwrap_or(false)}};*current().lock().unwrap()=saved.clone();
-  loop{unsafe{let mut msg:MSG=std::mem::zeroed();while PeekMessageW(&mut msg,null_mut(),WM_HOTKEY,WM_HOTKEY,PM_REMOVE)!=0{if let Some(event)=EVENTS.get(msg.wParam.saturating_sub(1)){let _=app.emit(*event,());}}}
+  loop{unsafe{let mut msg:MSG=std::mem::zeroed();while PeekMessageW(&mut msg,null_mut(),WM_HOTKEY,WM_HOTKEY,PM_REMOVE)!=0{if !crate::setup_active(){if let Some(event)=EVENTS.get(msg.wParam.saturating_sub(1)){let _=app.emit(*event,());}}}}
    match rx.recv_timeout(Duration::from_millis(35)){
     Ok((mut next,reply))=>{
      let result=validate(&next).and_then(|_|{unregister();register(&next)});

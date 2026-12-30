@@ -16,7 +16,7 @@ import {actions,shortcutChord,type Hotkeys} from './desktop/shortcuts';
 import {settings,subscribeSettings} from './desktop/graphics';
 function useShortcutFallback() {
   useEffect(()=>{
-    if(!IS_DESKTOP)return;
+    if(!IS_DESKTOP||new URLSearchParams(location.search).has('onboarding'))return;
     let keys:Hotkeys|null=null;
     void invoke<Hotkeys>('get_shortcuts').then(result=>keys=result);
     const stop=listen<Hotkeys>('avatar-shortcuts-changed',e=>{keys=e.payload});
