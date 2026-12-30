@@ -4,8 +4,9 @@ use std::{
     collections::HashSet,
     io::{BufRead, BufReader, Write},
     path::PathBuf,
-    process::{Child, ChildStdin, ChildStdout, Command, Stdio},
-    sync::{Mutex, OnceLock},
+    process::{Child, ChildStdin, Command, Stdio},
+    sync::{Mutex, OnceLock, mpsc},
+    time::{Duration,Instant},
 };
 use tauri::ipc::Channel;
 
@@ -32,7 +33,7 @@ fn voice_for(character: &str) -> Option<&'static str> {
 struct Worker {
     child: Child,
     input: ChildStdin,
-    output: BufReader<ChildStdout>,
+    output: mpsc::Receiver<String>,
 }
 impl Drop for Worker {
     fn drop(&mut self) {
@@ -49,25 +50,22 @@ impl Worker {
         }
         if let Ok(exe) = std::env::current_exe() {
             if let Some(parent) = exe.parent() {
+                roots.push(parent.join("runtime/voice"));
                 roots.push(parent.join(".voice-runtime"));
             }
         }
-        let root = roots.into_iter().find(|p| p.join("venv/Scripts/python.exe").is_file())
-            .ok_or("Clear voices are not installed. Run scripts/setup-voices.ps1 in the project first.")?;
-        let script = root.join("voice-worker.py");
-        let script = if script.is_file() {
-            script
+        let root = roots.into_iter().find(|p| p.join("voice-worker.exe").is_file() || p.join("venv/Scripts/python.exe").is_file())
+            .ok_or("Character voice runtime missing. Install the complete Nookling installer.")?;
+        let mut command = if root.join("voice-worker.exe").is_file() {
+            Command::new(root.join("voice-worker.exe"))
         } else {
-            return Err("Voice worker missing from runtime".into());
+            let script=root.join("voice-worker.py");
+            if !script.is_file(){return Err("Voice worker missing from runtime".into())}
+            let mut cmd=Command::new(root.join("venv/Scripts/python.exe"));cmd.arg("-u").arg(script);cmd
         };
-        let mut command = Command::new(root.join("venv/Scripts/python.exe"));
-        command
-            .arg("-u")
-            .arg(script)
-            .arg(&root)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::null());
+        command.arg(&root).current_dir(&root)
+            .env("NOOKLING_VOICE_CACHE",std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir).join("Nookling AI/voice-cache"))
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -77,12 +75,9 @@ impl Worker {
             .spawn()
             .map_err(|e| format!("Could not start local voices: {e}"))?;
         let input = child.stdin.take().ok_or("Voice worker input unavailable")?;
-        let output = BufReader::new(
-            child
-                .stdout
-                .take()
-                .ok_or("Voice worker output unavailable")?,
-        );
+        let stdout=child.stdout.take().ok_or("Voice worker output unavailable")?;
+        let (sender,output)=mpsc::channel();
+        std::thread::spawn(move||for line in BufReader::new(stdout).lines().map_while(Result::ok){if sender.send(line).is_err(){break}});
         let mut result = Self {
             child,
             input,
@@ -98,15 +93,7 @@ impl Worker {
         Ok(result)
     }
     fn receive(&mut self) -> Result<Value, String> {
-        let mut line = String::new();
-        if self
-            .output
-            .read_line(&mut line)
-            .map_err(|e| e.to_string())?
-            == 0
-        {
-            return Err("The local voice worker stopped. Try speaking again.".into());
-        }
+        let line=self.output.recv_timeout(Duration::from_secs(30)).map_err(|_|"Character voice worker stopped or timed out. Try again.")?;
         serde_json::from_str(&line).map_err(|e| format!("Invalid voice worker response: {e}"))
     }
     fn speak(
@@ -131,7 +118,9 @@ impl Worker {
         .and_then(|_| self.input.flush())
         .map_err(|e| e.to_string())?;
         let mut cancel_sent = false;
+        let deadline=Instant::now()+Duration::from_secs(60);
         loop {
+            if Instant::now()>deadline{return Err("Character voice timed out".into())}
             let message = self.receive()?;
             match message["kind"].as_str() {
                 Some("audio") => {

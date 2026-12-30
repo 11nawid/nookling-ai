@@ -185,7 +185,7 @@ export function SettingsPanel(){
  return <div className="companion-settings">
  <div className="settings-heading">Nookling AI · {edition.build === 'developer' ? 'Developer' : edition.build==='pro'?'Pro':'Community'}</div>
  {edition.build!=='community'&&entry('license',edition.role==='community'?'Activate license':'Manage license')}
- {import.meta.env.VITE_NOOKLING_EDITION==='developer'&&edition.permissions.includes('editionSwitch')&&<><label>Preview edition<select value={edition.mode} onChange={e=>void changeEdition(e.target.value as Edition).catch(e=>setStatus(String(e)))}><option value="developer">Developer</option><option value="community">Community</option><option value="pro">Pro</option></select></label><small>Preview access follows your signed permissions.</small></>}
+ {edition.build==='developer'&&<><label>Preview edition<select disabled={!edition.permissions.includes('editionSwitch')} value={edition.mode} onChange={e=>void changeEdition(e.target.value as Edition).catch(e=>setStatus(String(e)))}><option value="developer">Developer</option><option value="community">Community</option><option value="pro">Pro / Tester preview</option></select></label><small>{edition.permissions.includes('editionSwitch')?'Preview access follows your signed permissions.':'Activate a Developer license with preview access to switch modes.'}</small></>}
  {entry('voice','Voices')}{(edition.permissions.includes('customAi')||edition.permissions.includes('builtinAi'))&&entry('ai','Custom AI')}
  {edition.permissions.includes('memory')&&entry('memory','Long-term memory')}
  {entry('graphics','Graphics & accessibility')}{entry('shortcuts','Keyboard shortcuts')}{entry('backup','Backup & migration')}

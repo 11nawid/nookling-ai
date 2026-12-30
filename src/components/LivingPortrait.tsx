@@ -49,7 +49,7 @@ export default function LivingPortrait() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isLoadingSpeech, setIsLoadingSpeech] = useState(false);
   const [speechError, setSpeechError] = useState<string | null>(null);
-  // Default to Free Unlimited browser voice so the user never hits API limits!
+  // Desktop always uses the selected character's local timed voice.
   const [engine, setEngine] = useState<VoiceEngine>(IS_DESKTOP ? 'native' : 'browser');
   const [voice, setVoice] = useState<string>('Kore');
 
@@ -134,7 +134,7 @@ export default function LivingPortrait() {
       } catch (err: unknown) {
         setIsLoadingSpeech(false);
         setIsSpeaking(false);
-        const msg = err instanceof Error ? err.message : 'Could not speak right now.';
+        const msg = err instanceof Error ? err.message : String(err);
         setSpeechError(msg);
       }
     },
@@ -151,7 +151,6 @@ export default function LivingPortrait() {
         voice: selectedVoice(meta.id), emotion: rigRef.current?.expression ?? meta.defaultExpression,
         onStart: () => { setVoiceLatency(performance.now()-requestedAt); setIsLoadingSpeech(false); setIsSpeaking(true); },
         onEnd: () => { setIsLoadingSpeech(false); setIsSpeaking(false); },
-        onFallback: reason => setSpeechError('Local voice unavailable; using system speech. ' + reason),
       });
     } catch (error) {
       setIsLoadingSpeech(false); setIsSpeaking(false);

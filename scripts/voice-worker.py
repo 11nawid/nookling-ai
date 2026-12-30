@@ -50,9 +50,9 @@ class ClearVoice:
         self.model = Kokoro.from_session(ort.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"]), str(voices))
         if not self.model.has_timings:
             raise RuntimeError("The voice model must expose phoneme durations.")
-        self.version = "kokoro-clear-timed-v1:" + model.name
-        self.cache = ROOT / "clear-cache"
-        self.cache.mkdir(exist_ok=True)
+        self.version = "kokoro-clear-timed-v2:" + model.name
+        self.cache = Path(os.environ.get("NOOKLING_VOICE_CACHE", str(ROOT / "clear-cache")))
+        self.cache.mkdir(parents=True, exist_ok=True)
 
     def make(self, text, character):
         character=ALIASES.get(character,character)

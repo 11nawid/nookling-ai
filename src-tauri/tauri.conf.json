@@ -82,6 +82,22 @@
         "decorations": false,
         "resizable": false,
         "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "onboarding",
+        "title": "Nookling AI Setup",
+        "url": "index.html?onboarding",
+        "width": 850,
+        "height": 680,
+        "minWidth": 620,
+        "minHeight": 560,
+        "center": true,
+        "visible": false,
+        "decorations": false,
+        "resizable": true,
+        "fullscreen": false,
+        "backgroundColor": "#142b39",
+        "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
       }
     ],
     "security": {

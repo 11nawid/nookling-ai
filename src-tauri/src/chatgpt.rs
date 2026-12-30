@@ -1,0 +1,37 @@
+use serde_json::{json,Value};
+use std::{io::{BufRead,BufReader,Write},path::PathBuf,process::{Child,ChildStdin,Command,Stdio},sync::mpsc,time::{Duration,Instant}};
+use tauri::{AppHandle,Manager,ipc::Channel};
+const PROJECT:&str=concat!(env!("CARGO_MANIFEST_DIR"),"/..");
+fn program(app:&AppHandle)->Option<PathBuf>{
+ let mut paths=vec![];if let Ok(p)=app.path().resource_dir(){paths.push(p.join("runtime/codex/codex.exe"));}if let Ok(p)=std::env::current_exe(){if let Some(p)=p.parent(){paths.push(p.join("runtime/codex/codex.exe"));}}
+ if cfg!(debug_assertions){paths.push(PathBuf::from(PROJECT).join(".build-cache/codex/bin/codex.exe"));}
+ if let Some(p)=std::env::var_os("PATH"){paths.extend(std::env::split_paths(&p).map(|p|p.join("codex.exe")));}paths.into_iter().find(|p|p.is_file())
+}
+struct Rpc{child:Child,input:ChildStdin,rx:mpsc::Receiver<Value>,id:u64}
+impl Drop for Rpc{fn drop(&mut self){let _=self.child.kill();let _=self.child.wait();}}
+impl Rpc{
+ fn start(app:&AppHandle)->Result<Self,String>{
+  let exe=program(app).ok_or("ChatGPT connector is not installed. Use the full Nookling installer.")?;let base=crate::data_folder(app)?.join("chatgpt-connector");std::fs::create_dir_all(&base).map_err(|_|"Could not initialize connector")?;let workspace=crate::data_folder(app)?.join("chatgpt-empty-workspace");std::fs::create_dir_all(&workspace).map_err(|_|"Could not initialize connector workspace")?;
+  let mut cmd=Command::new(exe);cmd.current_dir(&workspace).env("CODEX_HOME",&base).env("RUST_LOG","off").env_remove("OPENAI_API_KEY").env_remove("CODEX_API_KEY").env_remove("CHATGPT_AUTH_TOKEN").args(["app-server","--stdio","-c","model_provider=\"openai\"","-c","web_search=\"disabled\"","-c","features.shell_tool=false","-c","features.apps=false","-c","features.plugins=false","-c","features.hooks=false","-c","features.multi_agent=false","-c","features.memories=false","-c","skills.include_instructions=false"]);
+  #[cfg(windows)]{use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
+  let mut child=cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|_|"Could not start ChatGPT connector")?;let input=child.stdin.take().ok_or("Connector input missing")?;let out=child.stdout.take().ok_or("Connector output missing")?;let(tx,rx)=mpsc::channel();std::thread::spawn(move||for line in BufReader::new(out).lines().map_while(Result::ok){if let Ok(v)=serde_json::from_str(&line){if tx.send(v).is_err(){break}}});
+  let mut s=Self{child,input,rx,id:0};s.request("initialize",json!({"clientInfo":{"name":"nookling","title":"Nookling AI","version":"0.1.0"},"capabilities":{"experimentalApi":true}}))?;s.send(json!({"method":"initialized","params":{}}))?;Ok(s)
+ }
+ fn send(&mut self,v:Value)->Result<(),String>{writeln!(self.input,"{v}").and_then(|_|self.input.flush()).map_err(|_|"ChatGPT connector disconnected".into())}
+ fn next(&mut self,deadline:Instant)->Result<Value,String>{self.rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).map_err(|_|"ChatGPT connector timed out or disconnected".into())}
+ fn request(&mut self,method:&str,params:Value)->Result<Value,String>{self.id+=1;let id=self.id;self.send(json!({"id":id,"method":method,"params":params}))?;let deadline=Instant::now()+Duration::from_secs(30);loop{let v=self.next(deadline)?;if v["id"]==id&&v.get("method").is_none(){if v.get("error").is_some(){return Err(format!("ChatGPT connector could not complete {method}. Check sign-in and CLI version."))}return Ok(v["result"].clone())}if v.get("method").is_some()&&v.get("id").is_some(){self.send(json!({"id":v["id"],"error":{"code":-32601,"message":"Tools are disabled in Nookling"}}))?;}}}
+ fn signed_in(&mut self)->Result<bool,String>{Ok(self.request("account/read",json!({"refreshToken":false}))?["account"]["type"]=="chatgpt")}
+}
+#[tauri::command]
+pub async fn chatgpt_status(app:AppHandle)->Result<Value,String>{tauri::async_runtime::spawn_blocking(move||{if program(&app).is_none(){return Ok(json!({"installed":false,"signedIn":false}))}let mut rpc=Rpc::start(&app)?;Ok(json!({"installed":true,"signedIn":rpc.signed_in()?}))}).await.map_err(|_|"Connector check interrupted")?}
+#[tauri::command]
+pub async fn connect_chatgpt(app:AppHandle)->Result<Value,String>{tauri::async_runtime::spawn_blocking(move||{let mut rpc=Rpc::start(&app)?;if rpc.signed_in()?{return Ok(json!({"installed":true,"signedIn":true}))}let result=rpc.request("account/login/start",json!({"type":"chatgpt"}))?;let url=result["authUrl"].as_str().ok_or("ChatGPT sign-in URL unavailable")?;let parsed=reqwest::Url::parse(url).map_err(|_|"Invalid sign-in URL")?;if parsed.scheme()!="https"||!matches!(parsed.host_str(),Some("auth.openai.com"|"auth0.openai.com"|"chatgpt.com")){return Err("Unexpected ChatGPT sign-in address".into())}
+ #[cfg(windows)] {Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler",url]).spawn().map_err(|_|"Could not open the sign-in browser")?;}
+ let deadline=Instant::now()+Duration::from_secs(180);loop{let v=rpc.next(deadline)?;if v["method"]=="account/login/completed"{return if v["params"]["success"]==true{Ok(json!({"installed":true,"signedIn":true}))}else{Err("ChatGPT sign-in was not completed".into())}}}}).await.map_err(|_|"Connector sign-in interrupted")?}
+pub async fn chat(app:&AppHandle,system:String,history:Vec<crate::ai::Message>,text:String,events:Channel<Value>)->Result<String,String>{let app=app.clone();tauri::async_runtime::spawn_blocking(move||{
+ let mut rpc=Rpc::start(&app)?;if !rpc.signed_in()?{return Err("Sign in to ChatGPT in Nookling Setup first.".into())}
+ let cwd=crate::data_folder(&app)?.join("chatgpt-empty-workspace");let thread=rpc.request("thread/start",json!({"modelProvider":"openai","ephemeral":true,"cwd":cwd,"sandbox":"read-only","approvalPolicy":"never","environments":[],"baseInstructions":format!("{system} No tools or filesystem access. Only return conversational text."),"developerInstructions":"","dynamicTools":[]}))?["thread"]["id"].as_str().ok_or("ChatGPT thread unavailable")?.to_string();
+ let context=history.iter().filter(|m|matches!(m.role.as_str(),"user"|"assistant")).rev().take(8).collect::<Vec<_>>().into_iter().rev().map(|m|format!("{}: {}",m.role,m.content)).collect::<Vec<_>>().join("\n");
+ let turn=rpc.request("turn/start",json!({"threadId":thread,"input":[{"type":"text","text":format!("Recent conversation:\n{context}\nUser: {text}"),"text_elements":[]}],"effort":"low"}))?["turn"]["id"].as_str().ok_or("ChatGPT turn unavailable")?.to_string();
+ let mut full=String::new();let deadline=Instant::now()+Duration::from_secs(75);loop{let v=rpc.next(deadline)?;if v.get("method").is_some()&&v.get("id").is_some(){rpc.send(json!({"id":v["id"],"error":{"code":-32601,"message":"Tools disabled"}}))?;continue}let p=&v["params"];if p["threadId"]!=thread{continue}match v["method"].as_str(){Some("item/agentMessage/delta") if p["turnId"]==turn=>{if let Some(d)=p["delta"].as_str(){full.push_str(d);let _=events.send(json!({"kind":"delta","text":d}));}},Some("item/completed") if p["turnId"]==turn&&p["item"]["type"]=="agentMessage"=>{if let Some(t)=p["item"]["text"].as_str(){full=t.into();}},Some("turn/completed") if p["turn"]["id"]==turn=>{return if p["turn"]["status"]=="completed"&&!full.trim().is_empty(){Ok(full)}else{Err("ChatGPT could not finish this reply. Check your account and usage limits.".into())}},_=>{}}}
+ }).await.map_err(|_|"ChatGPT request interrupted")?}

@@ -8,6 +8,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
 import { ComposerWindow, BubbleWindow } from './components/CompanionWindows';
 import { OptionsWindow } from './components/DesktopControls';
+import { Onboarding } from './components/Onboarding';
 import LivingPortrait from './components/LivingPortrait';
 import { IS_DESKTOP } from './desktop/bridge';
 
@@ -35,6 +36,7 @@ export default function App() {
     const apply=()=>{const p=settings();document.documentElement.dataset.highContrast=String(p.highContrast);document.documentElement.dataset.largeText=String(p.largeText);document.documentElement.dataset.reducedMotion=String(p.reducedMotion);};
     apply();return subscribeSettings(apply);
   },[]);
+  if (new URLSearchParams(location.search).has('onboarding')) return <Onboarding />;
   if (IS_DESKTOP && new URLSearchParams(location.search).has('options')) return <OptionsWindow />;
   if (IS_DESKTOP && new URLSearchParams(location.search).has('composer')) return <ComposerWindow />;
   if (IS_DESKTOP && new URLSearchParams(location.search).has('bubble')) return <BubbleWindow />;

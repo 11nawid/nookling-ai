@@ -9,7 +9,7 @@ const formats=[
   ['openai','OpenAI-compatible','https://api.openai.com/v1/chat/completions','gpt-4.1-mini'],
   ['responses','OpenAI Responses','https://api.openai.com/v1/responses','gpt-4.1-mini'],
   ['anthropic','Anthropic Claude','https://api.anthropic.com/v1/messages',''],
-  ['gemini','Google Gemini','https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent',''],
+  ['gemini','Google Gemini','https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent','gemini-3.5-flash-lite'],
   ['ollama','Ollama (local)','http://127.0.0.1:11434/api/chat',''],
   ['json','Custom JSON API','https://example.com/chat',''],
 ] as const;
@@ -35,13 +35,15 @@ export function CustomAiPanel({back}:{back:()=>void}){
   const action=async(cmd:string,args:Record<string,unknown>,after?:()=>void)=>{setBusy(true);setStatus('');try{setStore(await invoke<Store>(cmd,args));after?.()}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
   const format=(protocol:string)=>{const f=formats.find(f=>f[0]===protocol)!;patch({protocol,endpoint:f[2],model:f[3],stream:protocol!=='json',header:'',prefix:''});setAdvanced(protocol==='json')};
   const choosePreset=(value:string)=>{const p=templates.find(t=>t[0]===value);if(p)patch({name:p[0],endpoint:p[1],model:p[2],protocol:'openai',stream:true})};
-  const save=()=>{if(!draft)return;void action('save_ai_profile',{profile:draft,apiKey,clearKey},()=>{setDraft(null);setApiKey('');setStatus('Provider saved on this device.')})};
+  const save=async()=>{if(!draft)return;setBusy(true);try{await invoke('save_ai_profile',{profile:draft,apiKey,clearKey});setStore(await invoke<Store>('select_ai_profile',{id:draft.id}));setDraft(null);setApiKey('');setStatus('Provider saved and selected. Use Test to verify connectivity.')}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
   const test=async(id:string)=>{setBusy(true);setStatus('Testing connection…');try{const answer=await invoke<string>('test_ai_profile',{id});setStatus('Connected: '+answer.slice(0,160))}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
   if(draft&&!customAllowed)return <div className="companion-settings"><button className="ai-back" onClick={()=>setDraft(null)}>Back</button><small>Custom AI is disabled for this license.</small></div>;
   return <div className="companion-settings custom-ai">
     <button className="ai-back" onClick={()=>draft?(setDraft(null),setApiKey(''),setStatus('')):back()}><ArrowLeft size={13}/> {draft?'Providers':'Settings'}</button>
     {!draft?<><div className="settings-heading"><Bot size={15}/> Custom AI</div><small>Choose which AI your avatar speaks with.</small>
-      {import.meta.env.VITE_NOOKLING_EDITION==="developer"&&edition.permissions.includes("builtinAi")&&<button disabled={busy} className={'ai-provider '+(store.active==='builtin'?'selected':'')} onClick={()=>void action('select_ai_profile',{id:'builtin'})}><span><b>Built-in AI</b><small>Private developer engine</small></span>{store.active==='builtin'&&<Check size={15}/>}</button>}
+      {customAllowed&&<><button className={'ai-provider '+(store.active==='local'?'selected':'')} disabled={busy} onClick={()=>void action('select_ai_profile',{id:'local'})}><span><b>Local Qwen</b><small>Private on this PC</small></span>{store.active==='local'&&<Check size={15}/>}</button><button className={'ai-provider '+(store.active==='chatgpt'?'selected':'')} disabled={busy} onClick={()=>void action('select_ai_profile',{id:'chatgpt'})}><span><b>ChatGPT</b><small>Sign in through Setup</small></span>{store.active==='chatgpt'&&<Check size={15}/>}</button><button className="settings-switch" onClick={()=>void invoke('open_onboarding')}>AI setup & connection tests</button></>}
+      {edition.build==='developer'&&!edition.permissions.includes('builtinAi')&&<small>Built-in private engine is locked until a Developer license grants access.</small>}
+      {edition.build==="developer"&&edition.permissions.includes("builtinAi")&&<button disabled={busy} className={'ai-provider '+(store.active==='builtin'?'selected':'')} onClick={()=>void action('select_ai_profile',{id:'builtin'})}><span><b>Built-in AI</b><small>Private engine / local Qwen fallback</small></span>{store.active==='builtin'&&<Check size={15}/>}</button>}
       {customAllowed&&store.profiles.map(p=><div className={'ai-provider-row '+(store.active===p.id?'selected':'')} key={p.id}>
         <button className="ai-provider" disabled={busy} onClick={()=>void action('select_ai_profile',{id:p.id})}><span><b>{p.name}</b><small>{p.model||p.protocol}</small></span>{store.active===p.id&&<Check size={15}/>}</button>
         <div className="ai-actions"><button disabled={busy} onClick={()=>edit(p)}>Edit</button><button disabled={busy} onClick={()=>void test(p.id)}><Zap size={12}/> Test</button><button title={'Delete '+p.name} aria-label={'Delete '+p.name} disabled={busy} onClick={()=>{if(window.confirm('Delete '+p.name+' and its saved key?'))void action('remove_ai_profile',{id:p.id})}}><Trash2 size={12}/></button></div>

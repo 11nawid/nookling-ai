@@ -6,7 +6,8 @@
     "main",
     "options",
     "composer",
-    "bubble"
+    "bubble",
+    "onboarding"
   ],
   "permissions": [
     "core:default",

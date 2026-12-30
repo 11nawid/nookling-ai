@@ -236,6 +236,14 @@ export class SpeechLipSyncController {
 
   /** Prepare complete phrases before playback. Synthesis of the next phrase runs during playback. */
   private async synthesizePhrase(text: string, character: string, generation: number): Promise<NativePhrase> {
+    try { return await this.synthesizePhraseOnce(text, character, generation); }
+    catch (error) {
+      if (generation !== this.generation) return {pcm:new Float32Array(0),timings:[]};
+      // Retry a fresh worker/request once, never substitute the system voice.
+      return await this.synthesizePhraseOnce(text, character, generation);
+    }
+  }
+  private async synthesizePhraseOnce(text: string, character: string, generation: number): Promise<NativePhrase> {
     const key = character + ':' + text;
     const cached = this.cloneCache.get(key);
     if (cached) return cached;
@@ -302,7 +310,6 @@ export class SpeechLipSyncController {
     const ctx = this.ensureAudioContext();
     let nextTime = 0;
     let lastPlayback = Promise.resolve();
-    let fallback = false;
     const resume = async () => {
       if (ctx.state === 'running') return;
       let timer = 0;
@@ -314,7 +321,6 @@ export class SpeechLipSyncController {
       if (generation !== this.generation) break;
       if (!text.trim()) continue;
       try {
-        if (fallback) throw new Error('Using the system voice for this reply.');
         const {pcm,timings} = await this.synthesizePhrase(text, character, generation);
         if (generation !== this.generation) return;
         await resume();
@@ -342,10 +348,7 @@ export class SpeechLipSyncController {
         if (generation !== this.generation) return;
         await lastPlayback;
         if (generation !== this.generation) return;
-        if (!onFallback) throw error;
-        if (!fallback) onFallback(error instanceof Error ? error.message : String(error));
-        fallback = true;
-        await this.playWithBrowser(text, emotion);
+        throw error;
       }
     }
     await lastPlayback;

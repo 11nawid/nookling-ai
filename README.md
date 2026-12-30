@@ -4,20 +4,27 @@ Nookling AI is a local-first Windows desktop companion. Your avatar follows your
 
 **Community is free forever.** No account or activation key is needed. It includes Cobalt, Sunny, Poppy and Daisy, four local voice presets, lip sync, adaptive graphics, keyboard shortcuts, accessibility and local settings backup.
 
-## Download and use
+## Meet your companions
 
-1. Download the latest Community ZIP from [GitHub Releases](https://github.com/11nawid/nookling-ai/releases).
-2. Compare the ZIP's SHA-256 hash with the published checksum: `Get-FileHash .\Nookling-AI-Community-v0.1.0-beta.1-win-x64.zip -Algorithm SHA256`.
-3. Extract the ZIP to a normal folder. Keep the included files together, then open `Nookling AI Community.exe`. Windows 11 with WebView2 Runtime is the tested platform.
-4. Right-click the avatar to change characters, expressions, size or settings. Use Settings > Custom AI to connect your preferred provider.
+<table><tr><td align="center"><img src="public/assets/previews/cobalt.png" width="145" alt="Cobalt"/><br/><b>Cobalt</b></td><td align="center"><img src="public/assets/previews/sunflower.png" width="145" alt="Sunny"/><br/><b>Sunny</b></td><td align="center"><img src="public/assets/previews/ginger.png" width="145" alt="Poppy"/><br/><b>Poppy</b></td><td align="center"><img src="public/assets/previews/blonde.png" width="145" alt="Daisy"/><br/><b>Daisy</b></td></tr></table>
 
-Optional: install Python 3.12 and run the included voice setup script from the extracted folder. Read the script before running it. It downloads the open Kokoro voice engine and its dependencies; an internet connection and disk space are required. If PowerShell blocks the script, after verifying the download, launch PowerShell in the extracted folder and use the following command. The policy change applies only to that PowerShell process:
+- **Living desktop avatars:** cursor-following gaze, expressions, blinking and animated lips driven by timed local speech.
+- **Your AI, your choice:** default local Qwen GGUF, ChatGPT via the official Codex connector, API-key providers, or an OpenAI-compatible server.
+- **Private speech:** four distinct Kokoro voices. Nookling never silently substitutes Windows speech.
+- **Customizable:** keyboard shortcuts, graphics and accessibility, character switching, settings backup.
 
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Install-Voices.ps1"
-```
+## First-run setup
 
-The beta EXE is unsigned, so Windows may show a warning. Only download from this repository and verify the checksum. Clean-machine compatibility and publisher code signing are still pending.
+![Nookling AI setup showing local Qwen, ChatGPT, API and server options](docs/media/onboarding.png)
+
+## Getting started
+
+1. Download the latest verified Community release from [GitHub Releases](https://github.com/11nawid/nookling-ai/releases), if available.
+2. Open the Windows installer and follow Nookling Setup. Windows 11 x64 and WebView2 are the target platform.
+3. Choose Local Qwen (download the official Qwen model in Setup, or point to a compatible GGUF and optionally its matching vision projector), ChatGPT sign-in, API key, or own server. Test your connection before continuing.
+4. Double-click the avatar to chat; right-click to open characters and settings.
+
+The complete installer includes the local speech runtime, not the large Qwen GGUF model files (about 2.3 GB). Setup downloads the pinned official Qwen files and checks both SHA-256 hashes before saving them. The selected provider must be available; external APIs and ChatGPT/Codex usage are subject to their terms, limits and costs. The installer is unsigned until publisher signing is completed.
 
 ## Build from source
 
@@ -31,7 +38,15 @@ npm test
 npm run build:community
 ```
 
-The executable and voice setup files are written to `releases/community/`. The browser preview is intended for visual development; native settings and timed local voice need the Windows app.
+For a developer build the app executable is written to `releases/community/`. Run `npm run installer:community` after preparing the portable runtimes to produce the single setup EXE. The browser preview is intended for visual development; native settings and timed local voice need the Windows app.
+
+## Example conversations
+
+- “Explain this idea in one short sentence.”
+- “Tell me a quick joke.”
+- “Read this sentence aloud.” (Use the Speak command.)
+
+Want to contribute? Run the checks in [the testing guide](docs/TESTING.md), or open a GitHub issue with the edition, Windows version, and steps to reproduce. Do not include API keys or other private data.
 
 ## Privacy and security
 

@@ -5,6 +5,8 @@ mod speech;
 mod edition;
 mod ai;
 mod custom_ai;
+mod local_ai;
+mod chatgpt;
 mod shortcuts;
 #[path="community/licensing.rs"]
 mod licensing;
@@ -229,12 +231,22 @@ fn hide_bubble(app: tauri::AppHandle) {
     if let Some(w)=app.get_webview_window("bubble"){let _=w.hide();}
 }
 
+#[tauri::command]
+fn open_onboarding(app:tauri::AppHandle)->Result<(),String>{
+ let w=app.get_webview_window("onboarding").ok_or("Setup window unavailable")?;
+ let _=w.center();w.show().map_err(|_|"Could not open Setup")?;w.set_focus().map_err(|_|"Could not focus Setup".into())
+}
+#[tauri::command]
+fn finish_onboarding(app:tauri::AppHandle)->Result<(),String>{
+ std::fs::write(data_folder(&app)?.join("onboarding.done"),b"1").map_err(|_|"Could not save setup state")?;
+ if let Some(w)=app.get_webview_window("onboarding"){let _=w.hide();}Ok(())
+}
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| restore(app)))
         .invoke_handler(tauri::generate_handler![
-            edition::get_edition, edition::set_edition, licensing::license_status, licensing::activate_license, licensing::redeem_license, licensing::refresh_license, licensing::remove_license, memory::memory_status, memory::set_memory_enabled, memory::clear_memory, memory::memory_entries, backup::create_backup, backup::list_backups, backup::restore_backup, backup::import_backup, backup::open_backup_folder, diagnostics::developer_memory, desktop_cursor, toggle_composer, show_bubble, hide_bubble, hide_companion_panels, ai::avatar_chat, ai::cancel_avatar_chat, shortcuts::get_shortcuts, shortcuts::save_shortcuts,
-            custom_ai::get_ai_profiles, custom_ai::save_ai_profile, custom_ai::select_ai_profile, custom_ai::remove_ai_profile, custom_ai::test_ai_profile,
+            open_onboarding, finish_onboarding, edition::get_edition, edition::set_edition, licensing::license_status, licensing::activate_license, licensing::redeem_license, licensing::refresh_license, licensing::remove_license, memory::memory_status, memory::set_memory_enabled, memory::clear_memory, memory::memory_entries, backup::create_backup, backup::list_backups, backup::restore_backup, backup::import_backup, backup::open_backup_folder, diagnostics::developer_memory, desktop_cursor, toggle_composer, show_bubble, hide_bubble, hide_companion_panels, ai::avatar_chat, ai::cancel_avatar_chat, shortcuts::get_shortcuts, shortcuts::save_shortcuts,
+            local_ai::local_model_status, local_ai::configure_local_model, local_ai::download_local_model, chatgpt::chatgpt_status, chatgpt::connect_chatgpt, custom_ai::get_ai_profiles, custom_ai::save_ai_profile, custom_ai::select_ai_profile, custom_ai::remove_ai_profile, custom_ai::test_ai_profile,
             open_options,
             desktop_passthrough,
             desktop_ready,
@@ -249,6 +261,7 @@ fn main() {
                 .get_webview_window("main")
                 .ok_or("Avatar window is missing")?;
             place_window(&window)?;
+            if std::env::var_os("NOOKLING_SKIP_ONBOARDING").is_none() && data_folder(app.handle()).map(|p|!p.join("onboarding.done").exists()).unwrap_or(false){let _=open_onboarding(app.handle().clone());}
             let show = MenuItem::with_id(app, "show", "Show avatar", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit Nookling AI", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show, &quit])?;
@@ -315,6 +328,7 @@ fn main() {
         .run(|_, event| {
             if matches!(event, tauri::RunEvent::Exit) {
                 speech::shutdown();
+                local_ai::stop();
             }
         });
 }
