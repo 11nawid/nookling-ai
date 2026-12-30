@@ -96,7 +96,7 @@
         "decorations": false,
         "resizable": true,
         "fullscreen": false,
-        "backgroundColor": "#142b39",
+        "backgroundColor": "#0b1421",
         "additionalBrowserArgs": "--autoplay-policy=no-user-gesture-required"
       }
     ],
