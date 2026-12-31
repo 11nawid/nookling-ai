@@ -93,7 +93,7 @@
   },
   {
     "file": "README.md",
-    "sha256": "fe9a54442085950d9cfdcb618277adb56667bcd222e0a391dc26fdd4dde487dd"
+    "sha256": "c9f4f49c11503ec4ef23a0fb8785be63ff0f86652781948dc8ab3cff599e022f"
   },
   {
     "file": "scripts/build-edition.mjs",

@@ -1,5 +1,7 @@
 # Nookling AI Community
 
+**Official website:** [nookling-ai.pages.dev](https://nookling-ai.pages.dev/) | **Follow development:** [@nooklingai on Threads](https://www.threads.com/@nooklingai)
+
 Nookling AI is a local-first Windows desktop companion. Your avatar follows your cursor, reacts to you, speaks and can answer using an AI provider you choose.
 
 **Community is free forever.** No account or activation key is needed. It includes Cobalt, Sunny, Poppy and Daisy, four local voice presets, lip sync, adaptive graphics, keyboard shortcuts, accessibility and local settings backup.
