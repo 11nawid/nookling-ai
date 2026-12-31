@@ -21,7 +21,9 @@ fn config(app:&AppHandle)->Result<PathBuf,String>{Ok(crate::data_folder(app)?.jo
 fn paths(app:&AppHandle)->Paths{
  if let Ok(p)=config(app){if let Ok(bytes)=std::fs::read(p){if let Ok(value)=serde_json::from_slice(&bytes){return value;}}}
  let downloads=std::env::var_os("USERPROFILE").map(PathBuf::from).unwrap_or_default().join("Downloads");
- Paths{model:downloads.join(MODEL).to_string_lossy().into(),projector:downloads.join(format!("mmproj-{MODEL}")).to_string_lossy().into()}
+ let managed=crate::data_folder(app).ok().map(|p|p.join("models"));
+ let folder=managed.filter(|p|p.join(MODEL).is_file()||!downloads.join(MODEL).is_file()).unwrap_or(downloads);
+ Paths{model:folder.join(MODEL).to_string_lossy().into(),projector:folder.join(format!("mmproj-{MODEL}")).to_string_lossy().into()}
 }
 fn valid(p:&str)->bool{ let p=Path::new(p);p.is_file()&&p.extension().is_some_and(|x|x.eq_ignore_ascii_case("gguf")) }
 #[tauri::command]
@@ -41,7 +43,7 @@ static SERVER:OnceLock<Mutex<Option<Server>>>=OnceLock::new();
 fn slot()->&'static Mutex<Option<Server>>{SERVER.get_or_init(||Mutex::new(None))}
 pub fn stop(){if let Ok(mut s)=slot().lock(){s.take();}}
 fn launch(app:&AppHandle)->Result<u16,String>{
- let p=paths(app);if !valid(&p.model){return Err("Local model missing. Open Setup and select your Qwen GGUF file.".into())}
+ let p=paths(app);if !valid(&p.model){return Err("Local model missing. Open Setup and download Local Qwen, or choose a GGUF file in advanced settings.".into())}
  let exe=program(app).ok_or("Local AI runtime missing. Install the complete Nookling installer.")?;
  let mut guard=slot().lock().map_err(|_|"Local AI unavailable")?;
  if let Some(s)=guard.as_mut(){if s.model==p.model&&s.projector==p.projector&&matches!(s.child.try_wait(),Ok(None)){return Ok(s.port)}}
@@ -70,6 +72,9 @@ const DOWNLOADS:[(&str,u64,&str);2]=[
  (MODEL,1834427424,"1e8db19207c8ce0733ddd78c2eff8a9e22c27c82f4443df94c25792ed8fe04f2"),
  ("mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf",445053216,"f9a68fabba69c3b81e153367b2c7521030b0fa8bb0de400c9599c8e6725f9c82")];
 const MODEL_REVISION:&str="52d6c8ffea26cc873ac5ad116f8631268d7eb503";
+// The public Nookling mirror is pinned to an immutable, verified Hugging Face commit.
+// The upstream official release remains a fallback with the same hashes.
+const MODEL_MIRROR_BASE:&str="https://huggingface.co/afnawid/nookling-local-ai/resolve/8d5e72935983a4358c50cd9d0f7b6ce1372500bf";
 static DOWNLOADING:AtomicBool=AtomicBool::new(false);
 struct DownloadGuard;
 impl Drop for DownloadGuard{fn drop(&mut self){DOWNLOADING.store(false,Ordering::Release);}}
@@ -83,14 +88,22 @@ pub async fn download_local_model(app:AppHandle,events:Channel<Value>)->Result<V
  for (name,expected,hash) in DOWNLOADS{
   let file=folder.join(name);
   if file.is_file()&&file.metadata().map(|m|m.len()==expected).unwrap_or(false){let mut input=std::fs::File::open(&file).map_err(|_|"Could not verify existing model")?;let mut sha=Sha256::new();let mut b=vec![0u8;1024*1024];loop{let n=input.read(&mut b).map_err(|_|"Could not verify existing model")?;if n==0{break}sha.update(&b[..n]);}if sha.finalize().iter().map(|b|format!("{b:02x}")).collect::<String>()==hash{downloaded+=expected;let _=events.send(json!({"downloaded":downloaded,"total":total,"file":name}));continue}}
-  let part=folder.join(format!("{name}.part"));let result=async{
-    let url=format!("https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/{MODEL_REVISION}/{name}");let mut response=client.get(url).send().await.map_err(|_|"Could not reach the official Qwen download")?;
-    if !response.status().is_success()||response.url().scheme()!="https"{return Err("Official model download was not available".into())}
+  let part=folder.join(format!("{name}.part"));
+  let available=disk_free(&folder);if available>0&&available<expected{return Err(format!("Not enough free storage to download {name}. Free at least {:.2} GB and retry.",expected as f64/1_000_000_000.0))}
+  let official=format!("https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF/resolve/{MODEL_REVISION}");
+  let mut result=Err::<(),String>("No model download source is available".into());
+  for base in [MODEL_MIRROR_BASE,official.as_str()].into_iter().filter(|base|!base.is_empty()){
+   let _=events.send(json!({"downloaded":downloaded,"total":total,"file":name}));
+   result=async{
+    let url=format!("{base}/{name}");let mut response=client.get(url).send().await.map_err(|_|"Could not connect to the model download server")?;
+    if !response.status().is_success()||response.url().scheme()!="https"{return Err("The model download was not available".into())}
     let mut output=std::fs::File::create(&part).map_err(|_|"Could not write model data. Check free storage.")?;let mut sha=Sha256::new();let mut size=0u64;let mut last=0u64;
     while let Some(chunk)=response.chunk().await.map_err(|_|"Model download connection interrupted")?{size+=chunk.len() as u64;if size>expected{return Err("Downloaded model exceeded the expected size".into())}output.write_all(&chunk).map_err(|_|"Not enough storage or write access for model")?;sha.update(&chunk);if size-last>=4*1024*1024{last=size;let _=events.send(json!({"downloaded":downloaded+size,"total":total,"file":name}));}}
     output.sync_all().map_err(|_|"Could not finish writing the model")?;drop(output);if size!=expected||sha.finalize().iter().map(|b|format!("{b:02x}")).collect::<String>()!=hash{return Err("Model checksum verification failed. Please retry.".into())}std::fs::rename(&part,&file).map_err(|_|"Could not finalize verified model".to_string())?;Ok::<(),String>(())
-  }.await;
-  if result.is_err(){let _=std::fs::remove_file(&part);}result?;downloaded+=expected;let _=events.send(json!({"downloaded":downloaded,"total":total,"file":name}));
+   }.await;
+   if result.is_ok(){break}let _=std::fs::remove_file(&part);
+  }
+  result?;downloaded+=expected;let _=events.send(json!({"downloaded":downloaded,"total":total,"file":name}));
  }
  configure_local_model(app,folder.join(MODEL).to_string_lossy().into(),folder.join(DOWNLOADS[1].0).to_string_lossy().into())
 }

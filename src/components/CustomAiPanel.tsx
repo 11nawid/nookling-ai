@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useEdition } from '../desktop/edition';
 import { ArrowLeft, Plus, Trash2, Check, Zap, Bot } from 'lucide-react';
+import { useNooklingConfirmation } from './NooklingConfirmation';
 
 type Profile = {id:string;name:string;protocol:string;endpoint:string;model:string;stream:boolean;header:string;prefix:string;template:string;responsePath:string;hasKey?:boolean};
 type Store = {active:string;profiles:Profile[]};
@@ -26,10 +27,12 @@ export function CustomAiPanel({back}:{back:()=>void}){
   const edition=useEdition();
   const customAllowed=edition.permissions.includes("customAi");
   const [store,setStore]=useState<Store>({active:'builtin',profiles:[]});
+  const [localReady,setLocalReady]=useState<boolean|null>(null);
   const [draft,setDraft]=useState<Profile|null>(null);
   const [apiKey,setApiKey]=useState('');const [clearKey,setClearKey]=useState(false);
   const [status,setStatus]=useState('');const [busy,setBusy]=useState(false);const [advanced,setAdvanced]=useState(false);
-  useEffect(()=>{void invoke<Store>('get_ai_profiles').then(setStore).catch(e=>setStatus(errorText(e)))},[]);
+  const { confirm, confirmation } = useNooklingConfirmation();
+  useEffect(()=>{void invoke<Store>('get_ai_profiles').then(setStore).catch(e=>setStatus(errorText(e)));void invoke<{modelReady:boolean;runtimeReady:boolean}>('local_model_status').then(s=>setLocalReady(s.modelReady&&s.runtimeReady)).catch(()=>setLocalReady(false))},[]);
   const edit=(p:Profile)=>{setDraft({...p});setApiKey('');setClearKey(false);setStatus('');setAdvanced(Boolean(p.header)||p.protocol==='json')};
   const patch=(p:Partial<Profile>)=>setDraft(old=>old?{...old,...p}:old);
   const action=async(cmd:string,args:Record<string,unknown>,after?:()=>void)=>{setBusy(true);setStatus('');try{setStore(await invoke<Store>(cmd,args));after?.()}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
@@ -37,16 +40,20 @@ export function CustomAiPanel({back}:{back:()=>void}){
   const choosePreset=(value:string)=>{const p=templates.find(t=>t[0]===value);if(p)patch({name:p[0],endpoint:p[1],model:p[2],protocol:'openai',stream:true})};
   const save=async()=>{if(!draft)return;setBusy(true);try{await invoke('save_ai_profile',{profile:draft,apiKey,clearKey});setStore(await invoke<Store>('select_ai_profile',{id:draft.id}));setDraft(null);setApiKey('');setStatus('Provider saved and selected. Use Test to verify connectivity.')}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
   const test=async(id:string)=>{setBusy(true);setStatus('Testing connection…');try{const answer=await invoke<string>('test_ai_profile',{id});setStatus('Connected: '+answer.slice(0,160))}catch(e){setStatus(errorText(e))}finally{setBusy(false)}};
+  const remove=async(p:Profile)=>{
+    if(!await confirm({title:'Delete AI provider?',message:`${p.name} and its saved API key will be removed from this device.${store.active===p.id?' Your companion will switch to Local Qwen.':''}`,confirmLabel:'Delete provider'}))return;
+    await action('remove_ai_profile',{id:p.id},()=>setStatus(`${p.name} removed.`));
+  };
   if(draft&&!customAllowed)return <div className="companion-settings"><button className="ai-back" onClick={()=>setDraft(null)}>Back</button><small>Custom AI is disabled for this license.</small></div>;
   return <div className="companion-settings custom-ai">
     <button className="ai-back" onClick={()=>draft?(setDraft(null),setApiKey(''),setStatus('')):back()}><ArrowLeft size={13}/> {draft?'Providers':'Settings'}</button>
     {!draft?<><div className="settings-heading"><Bot size={15}/> Custom AI</div><small>Choose which AI your avatar speaks with.</small>
-      {customAllowed&&<><button className={'ai-provider '+(store.active==='local'?'selected':'')} disabled={busy} onClick={()=>void action('select_ai_profile',{id:'local'})}><span><b>Local Qwen</b><small>Private on this PC</small></span>{store.active==='local'&&<Check size={15}/>}</button><button className={'ai-provider '+(store.active==='chatgpt'?'selected':'')} disabled={busy} onClick={()=>void action('select_ai_profile',{id:'chatgpt'})}><span><b>ChatGPT</b><small>Sign in through Setup</small></span>{store.active==='chatgpt'&&<Check size={15}/>}</button><button className="settings-switch" onClick={()=>void invoke('open_onboarding')}>AI setup & connection tests</button></>}
+      {customAllowed&&<><button className={'ai-provider '+(store.active==='local'&&localReady?'selected':'')} disabled={busy||localReady===null} onClick={()=>localReady?void action('select_ai_profile',{id:'local'}):void invoke('open_onboarding',{step:'local'}).catch(e=>setStatus(errorText(e)))}><span><b>Local Qwen</b><small>{localReady===false?'Download free local AI':localReady?'Private on this PC':'Checking local AI…'}</small></span>{store.active==='local'&&localReady&&<Check size={15}/>}</button><button className={'ai-provider '+(store.active==='chatgpt'?'selected':'')} disabled={busy} onClick={()=>void action('select_ai_profile',{id:'chatgpt'})}><span><b>ChatGPT</b><small>Sign in through Setup</small></span>{store.active==='chatgpt'&&<Check size={15}/>}</button><button className="settings-switch" onClick={()=>void invoke('open_onboarding')}>AI setup & connection tests</button></>}
       {edition.build==='developer'&&!edition.permissions.includes('builtinAi')&&<small>Built-in private engine is locked until a Developer license grants access.</small>}
       {edition.build==="developer"&&edition.permissions.includes("builtinAi")&&<button disabled={busy} className={'ai-provider '+(store.active==='builtin'?'selected':'')} onClick={()=>void action('select_ai_profile',{id:'builtin'})}><span><b>Built-in AI</b><small>Private engine / local Qwen fallback</small></span>{store.active==='builtin'&&<Check size={15}/>}</button>}
       {customAllowed&&store.profiles.map(p=><div className={'ai-provider-row '+(store.active===p.id?'selected':'')} key={p.id}>
         <button className="ai-provider" disabled={busy} onClick={()=>void action('select_ai_profile',{id:p.id})}><span><b>{p.name}</b><small>{p.model||p.protocol}</small></span>{store.active===p.id&&<Check size={15}/>}</button>
-        <div className="ai-actions"><button disabled={busy} onClick={()=>edit(p)}>Edit</button><button disabled={busy} onClick={()=>void test(p.id)}><Zap size={12}/> Test</button><button title={'Delete '+p.name} aria-label={'Delete '+p.name} disabled={busy} onClick={()=>{if(window.confirm('Delete '+p.name+' and its saved key?'))void action('remove_ai_profile',{id:p.id})}}><Trash2 size={12}/></button></div>
+        <div className="ai-actions"><button disabled={busy} onClick={()=>edit(p)}>Edit</button><button disabled={busy} onClick={()=>void test(p.id)}><Zap size={12}/> Test</button><button title={'Delete '+p.name} aria-label={'Delete '+p.name} disabled={busy} onClick={()=>void remove(p)}><Trash2 size={12}/></button></div>
       </div>)}
       {customAllowed&&<button className="settings-save ai-add" disabled={busy} onClick={()=>edit(fresh())}><Plus size={14}/> Add AI provider</button>}
       <small>Keys are encrypted by Windows. Messages go only to the selected provider.</small>
@@ -66,6 +73,7 @@ export function CustomAiPanel({back}:{back:()=>void}){
       <small>Save first, then test or select your AI. External providers may charge for API usage.</small>
     </>}
     {status&&<small className="ai-status" role="status">{status}</small>}
+    {confirmation}
   </div>
 }
 

@@ -4,10 +4,6 @@
     "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
   },
   {
-    "file": ".github/workflows/community.yml",
-    "sha256": "70edaa6d20c7a0568cb4d1d3b4e12732a51ad9704d14275508aa6f2e9603db1d"
-  },
-  {
     "file": ".gitignore",
     "sha256": "181e3be69c3faf557ad255a8dd4acd6c9caa621b82abb9c746a5723b17d3dde1"
   },
@@ -21,7 +17,7 @@
   },
   {
     "file": "CHANGELOG.md",
-    "sha256": "69214f7a57ef69832068c56e43d0061eba9ac536b6e2663321d337326743f3d0"
+    "sha256": "7cd1226181b55ab4bbdf1b7dced85aad35f590a6651fc4c197818d9c68b992dc"
   },
   {
     "file": "CONTRIBUTING.md",
@@ -61,11 +57,11 @@
   },
   {
     "file": "package-lock.json",
-    "sha256": "5a92050f8157a61c0b4f94cb43386e8f8fb59ed0928d0c6881cd542713eb2ac0"
+    "sha256": "714ffb67aa7916544153331312645832ee25df2cf93aff5fd6e120b78b2915db"
   },
   {
     "file": "package.json",
-    "sha256": "3ba83c1badcb4ffeb75b65ee1ebb32e1c7ea26e33f7ce6e383981e44808185af"
+    "sha256": "df6b67b441e261d97ecd827514d65b965e0313b9fadfc01552b71877ad847dae"
   },
   {
     "file": "public/assets/brand/logo.svg",
@@ -97,7 +93,7 @@
   },
   {
     "file": "README.md",
-    "sha256": "434d0e223c27a3e6a45643ee8116704f1a78d2de67ead4eb2cbcd7a568a00c36"
+    "sha256": "fe9a54442085950d9cfdcb618277adb56667bcd222e0a391dc26fdd4dde487dd"
   },
   {
     "file": "scripts/build-edition.mjs",
@@ -105,11 +101,15 @@
   },
   {
     "file": "scripts/build-installer.mjs",
-    "sha256": "7568d88b2511fede7710794968ef258f71b7857d5a833e6803095d5f355306d7"
+    "sha256": "82d3df780b6ec78228066672d4d39d63341ca99c2680349e66d451d2b329f7fd"
+  },
+  {
+    "file": "scripts/check-confirmation.mjs",
+    "sha256": "0711a0e1c1ab3987c3adad0abd0591debb195c7ed2ba25b631537fb634298122"
   },
   {
     "file": "scripts/check-onboarding.mjs",
-    "sha256": "98a967ba9a32b3c893dfc54a3d6a34ecb297528be5fe5e88c28dcf0b316cacf4"
+    "sha256": "26ccbfe4854bdc2c1c95a91199d018e07b024621fde381711e7b1db1b120a3db"
   },
   {
     "file": "scripts/prepare-runtime.ps1",
@@ -125,7 +125,7 @@
   },
   {
     "file": "scripts/single-exe-launcher.rs",
-    "sha256": "eb0a7e8fb5f3d0c6c8d757386847f94164eec143b78ae2a46a29a0a8e8fad357"
+    "sha256": "21fc0c591149759edf36b27d0aec0d96f339820d17c88f96c2fb0306423a0c2b"
   },
   {
     "file": "scripts/voice-worker.py",
@@ -197,15 +197,15 @@
   },
   {
     "file": "src/art/speech.ts",
-    "sha256": "0550c1a9c660ea015223dd0c1a71f621984adde20e434e140d906d72e36f283f"
+    "sha256": "bfba071c654cb28b03dd8bba94f2e3c7a6704685e1c2e95ab03921ba533837a5"
   },
   {
     "file": "src/art/speechPhrases.test.ts",
-    "sha256": "061b573b9970946c6be0a569d2491685238ac32dcec48354c07256dd20fcd5ae"
+    "sha256": "dd15ed97b1378043f83b23bb2c95cd979982fc647f76e2f9cbdfb8611dfb49a2"
   },
   {
     "file": "src/art/speechPhrases.ts",
-    "sha256": "8cf637a93b55e270e205998982437a58c713c180c7bb026728a19047013e5a16"
+    "sha256": "baaa1322320602fee4559d3754e631074d8ee54b522966d8f2ea7e13800fab90"
   },
   {
     "file": "src/art/typingSpeech.test.ts",
@@ -225,31 +225,35 @@
   },
   {
     "file": "src/components/CompanionWindows.tsx",
-    "sha256": "53c343a40f10e7cc9261b9987d9a720463fd7c65c32c787813c41754e1011a8b"
+    "sha256": "2bf087556f9bb2d46943fc2b6b93533bd20f0e54e29776813e5456c3df7d5db3"
   },
   {
     "file": "src/components/CustomAiPanel.tsx",
-    "sha256": "66f8f0562354b96a9444ab5108fd90b51808f9fe3c11f1d3c1f2a5456af44509"
+    "sha256": "099ebf61d67bae761a9439f2ccd5dc1c98a8fa18dbd1404866943e164327b539"
   },
   {
     "file": "src/components/DesktopControls.tsx",
-    "sha256": "7c536ced4330e534b1d61781872a1b76d88157296e6408a8edb0c949e96feb7e"
+    "sha256": "6c7458d0cbbc4ada47dfc8f5d9d8be15c2e2ca4989afcddec4615593b285f80d"
   },
   {
     "file": "src/components/FeatureSettings.tsx",
-    "sha256": "a5b0b080fd18beeef26d372c9e01cc3d9aa47d0c0d93b53acbd795d8ceeb8646"
+    "sha256": "714e2c66b41fd88782ebfc3687fca4d761f01e8631293f4ee60f0a82bcf7f968"
   },
   {
     "file": "src/components/LivingPortrait.tsx",
     "sha256": "6c7eeebbdc34726a7f4965082ff03dc2e0fe3790c8a532a456d7edd3483cf181"
   },
   {
+    "file": "src/components/NooklingConfirmation.tsx",
+    "sha256": "6ff31a91105391420dc99d85d5df790f595f76b6836c93db0f5cefb2420ec487"
+  },
+  {
     "file": "src/components/onboarding.css",
-    "sha256": "8330835cf54eb2ff73f8520e1cb35f9d3252ab6ad7d39b6d5a678330eee1d2f1"
+    "sha256": "258d95ed3c5303812c8c070c8a907a082c27b3a6c99619e8dc47bdbf563983cb"
   },
   {
     "file": "src/components/Onboarding.tsx",
-    "sha256": "e0304a288f57edae49470ad8b9a929213345cf7d8ed16ab019d32cc7b0559402"
+    "sha256": "132c740c6d3e762ad5c861f4711901a10ca79b8e30264a46eb85b267776b8b48"
   },
   {
     "file": "src/components/OnboardingLightArtwork.tsx",
@@ -258,6 +262,10 @@
   {
     "file": "src/components/PortraitControls.tsx",
     "sha256": "0d66e99335f02f319061ba84502c66aae09c7f30e1b90f607b1d7816b3f2c9ec"
+  },
+  {
+    "file": "src/components/UpdatePanel.tsx",
+    "sha256": "b28412ff2b41356b32eeea318f9ae358989192fe64e8f200f4183b9d957e4e97"
   },
   {
     "file": "src/components/WaterPointer.tsx",
@@ -277,7 +285,7 @@
   },
   {
     "file": "src/desktop/edition.ts",
-    "sha256": "de90369d587623bfd0642af1bffdc8c20e5e7bb532228729dba09d845e94f64a"
+    "sha256": "c6fbde7aac40b4bdfb8822abc8da1874e9f2c0e12d60f88e07de1786ae42fbf7"
   },
   {
     "file": "src/desktop/features.test.ts",
@@ -309,7 +317,7 @@
   },
   {
     "file": "src/index.css",
-    "sha256": "76e607186f2d3c2f51468320a21e91a3e53b0c69ea90501b6dd34219ba22ddcf"
+    "sha256": "12876d2c9c2cb93e842aec71dfe4df5fe2259a57536c299ece354bece21057cd"
   },
   {
     "file": "src/main.tsx",
@@ -325,11 +333,11 @@
   },
   {
     "file": "src-tauri/Cargo.lock",
-    "sha256": "4d5dd20358f88798468553929def6096b8ec617240448f5979c1cd258b851bcc"
+    "sha256": "df62cadbe788ed204772a1370af77d3771ac24b1e572cd1477bd6aa39b685e81"
   },
   {
     "file": "src-tauri/Cargo.toml",
-    "sha256": "fb1e569e2284de6ee9b4bbe9485b3ac5aecfd8548dbe8ebf578bedbd675059a0"
+    "sha256": "fe2253f5ee5562e3c855d01f23d43392e1894e6192914a32432328a05e7a7ad3"
   },
   {
     "file": "src-tauri/icons/128x128.png",
@@ -401,7 +409,7 @@
   },
   {
     "file": "src-tauri/src/ai.rs",
-    "sha256": "1f36e92d004fa7713fbbaf902350d20cd965a5112df7bfbf15878a83c8917d9f"
+    "sha256": "e408a2ca3adc749f7e91ff574e40f69ed7c2989f8a90e7a8a8c74936149daf0e"
   },
   {
     "file": "src-tauri/src/backup.rs",
@@ -417,11 +425,11 @@
   },
   {
     "file": "src-tauri/src/community/edition.rs",
-    "sha256": "6d21ccb81a21f7420eb9d919ab58525deba01bb8398777e51dbc81d8800a3fc7"
+    "sha256": "c6d949d7c914a5beefd14f2635d94546a89e249e5f131dd1ac97477baecbb379"
   },
   {
     "file": "src-tauri/src/community/licensing.rs",
-    "sha256": "ecd0da3f1fd4691ac46471547f211ef0dc82c156d7a2757227f796f783da35a0"
+    "sha256": "f400d26d3ac7e5c6d2d73382e42c99e98898b83b2107a1ce7b0f2684fcd0ed4b"
   },
   {
     "file": "src-tauri/src/community/memory.rs",
@@ -433,11 +441,11 @@
   },
   {
     "file": "src-tauri/src/local_ai.rs",
-    "sha256": "2a1f50693a525546e7e2a3b20cd33ae6b118065d8e638a82df3cc56ada617a22"
+    "sha256": "dda6b77576e873f5dc6bf5844cecaf6da4b24e32c2f0d2bc5c9380665dc1fcfc"
   },
   {
     "file": "src-tauri/src/main.rs",
-    "sha256": "c218b432ffb2fe7c5a90bca96108154d82cba60a20b73cb8b9e5bab62080b9dd"
+    "sha256": "934ec8191894c48b151cd96a23e6e49fdd99f510138ec60396bb0df7aa6a8559"
   },
   {
     "file": "src-tauri/src/shortcuts.rs",
@@ -448,8 +456,16 @@
     "sha256": "99d79efaf7b0d8b9c84e0fe48ace4a7099917d06a8fb40b2400438c15c6eafcc"
   },
   {
+    "file": "src-tauri/src/updates.rs",
+    "sha256": "508d9184f7ac34e11c79ba663f03d117c3087610014f44d0b699697f5dc9f037"
+  },
+  {
     "file": "src-tauri/tauri.conf.json",
-    "sha256": "d505f156d0bdec804e15074ebbcb6f5cdf220dde7403144159f6b96ee60a4ef3"
+    "sha256": "abfcfcbf955fa58743dae41406dcd916ba62fce9c507c927cb0e30e64b49543b"
+  },
+  {
+    "file": "src-tauri/update-public.bin",
+    "sha256": "97d3b1ed5f85ca1168d8d6173ffbdea9cfb3f5174009ef89063bd41f5b2d40b4"
   },
   {
     "file": "THIRD_PARTY_LICENSES.txt",

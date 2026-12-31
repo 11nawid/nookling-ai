@@ -1,7 +1,7 @@
 {
   "name": "nookling-ai",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "desktop": "tauri dev -- --no-default-features",
@@ -16,7 +16,8 @@
     "build:community": "node scripts/build-edition.mjs community",
     "installer:community": "node scripts/build-installer.mjs community",
     "prepare:runtime": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/prepare-runtime.ps1",
-    "test:onboarding": "node scripts/check-onboarding.mjs"
+    "test:onboarding": "node scripts/check-onboarding.mjs",
+    "test:confirmation": "node scripts/check-confirmation.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

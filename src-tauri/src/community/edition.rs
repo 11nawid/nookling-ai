@@ -7,7 +7,7 @@ pub fn avatar_allowed(id: &str) -> bool { free(id) }
 pub fn voice_allowed(id: &str) -> bool { free(id) }
 
 #[derive(Serialize, Clone)]
-pub struct Edition { build: &'static str, mode: &'static str, role: &'static str, permissions: Vec<&'static str> }
+pub struct Edition { pub(crate) build: &'static str, pub(crate) mode: &'static str, pub(crate) role: &'static str, pub(crate) permissions: Vec<&'static str> }
 
 #[tauri::command]
 pub fn get_edition() -> Edition { Edition { build: "community", mode: "community", role: "community", permissions: vec!["customAi"] } }

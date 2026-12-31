@@ -9,6 +9,7 @@ import {
 } from './lipsync';
 import { Expression, SpeechDrive } from './math';
 import { buildTimedVisemeTimeline, makePcmEnvelope, sampleNativeSpeech, TimedSpeechSegment, PhonemeTiming } from './nativeLipSync';
+import { normalizeSpeechText } from './speechPhrases';
 
 type NativePhrase = {pcm:Float32Array; timings:PhonemeTiming[]};
 
@@ -317,9 +318,10 @@ export class SpeechLipSyncController {
       finally { window.clearTimeout(timer); }
       if (String(ctx.state) !== 'running') throw new Error('Audio playback was blocked.');
     };
-    for await (const text of phrases) {
+    for await (const rawText of phrases) {
       if (generation !== this.generation) break;
-      if (!text.trim()) continue;
+      const text = normalizeSpeechText(rawText);
+      if (!/[\p{L}\p{N}]/u.test(text)) continue;
       try {
         const {pcm,timings} = await this.synthesizePhrase(text, character, generation);
         if (generation !== this.generation) return;
@@ -333,7 +335,9 @@ export class SpeechLipSyncController {
         const envelope=makePcmEnvelope(pcm);
         this.scheduled=this.scheduled.filter(item=>item.end>ctx.currentTime-.15);
         this.scheduled.push({start,end:nextTime,timeline:buildTimedVisemeTimeline(text,buffer.duration,timings),envelope});
-        this.activeMode = 'native'; this.speaking = true; this.currentOnStart?.();
+        this.activeMode = 'native';
+        if (!this.speaking) this.currentOnStart?.();
+        this.speaking = true;
         this.streamSources.add(source);
         lastPlayback = new Promise<void>(resolve => {
           this.finishPlayback = resolve;

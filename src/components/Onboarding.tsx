@@ -4,7 +4,7 @@ import {Channel,invoke,isTauri} from '@tauri-apps/api/core';
 import {ArrowRight,ArrowLeft,ShieldCheck,HardDrive,KeyRound,Server,MessageCircle,Check,LoaderCircle,X,Volume2,MousePointer2,Keyboard,Monitor,ScanFace,Settings2} from 'lucide-react';
 import {OnboardingLightArtwork} from './OnboardingLightArtwork';
 import {CHARACTERS,getCharacterMeta,type CharacterId} from '../art/characters';
-import {useEdition,available,voiceAvailable,changeEdition,type Edition} from '../desktop/edition';
+import {useEdition,available,voiceAvailable,changeEdition,refreshEdition,applyEdition,type Edition,type EditionState} from '../desktop/edition';
 import {SpeechLipSyncController} from '../art/speech';
 import {VOICE_PREF} from '../desktop/voicePreference';
 import {useGraphicsSettings,updateSettings,type GraphicsMode} from '../desktop/graphics';
@@ -12,7 +12,7 @@ import {shortcutDefaults,shortcutChord,type Hotkeys} from '../desktop/shortcuts'
 import './onboarding.css';
 
 type Step='welcome'|'edition'|'character'|'voice'|'graphics'|'shortcuts'|'choose'|'local'|'key'|'server'|'chatgpt'|'done';
-type License={active:boolean;endpoint:string;message:string;role:string};
+type License={edition?:EditionState;active:boolean;endpoint:string;message:string;role:string};
 type Local={ramBytes:number;diskFreeBytes:number;model:string;projector:string;modelReady:boolean;projectorReady:boolean;runtimeReady:boolean};
 const providers=[{name:'Google Gemini',protocol:'gemini',endpoint:'https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent',model:'gemini-3.5-flash-lite'},{name:'OpenAI',protocol:'openai',endpoint:'https://api.openai.com/v1/chat/completions',model:'gpt-4.1-mini'},{name:'OpenRouter',protocol:'openai',endpoint:'https://openrouter.ai/api/v1/chat/completions',model:''},{name:'DeepSeek',protocol:'openai',endpoint:'https://api.deepseek.com/chat/completions',model:'deepseek-chat'}];
 const error=(e:unknown)=>e instanceof Error?e.message:String(e);
@@ -20,6 +20,7 @@ const headings:Record<Step,string>={welcome:'Welcome to Nookling',edition:'Choos
 
 export function Onboarding(){
  const [step,setStep]=useState<Step>('welcome'),[local,setLocal]=useState<Local|null>(null),[provider,setProvider]=useState(0),[key,setKey]=useState(''),[model,setModel]=useState(providers[0].model),[server,setServer]=useState('http://127.0.0.1:11434/v1'),[serverModel,setServerModel]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[connected,setConnected]=useState(false),[progress,setProgress]=useState(0);
+ const [advancedLocal,setAdvancedLocal]=useState(false),[downloading,setDownloading]=useState(false);
  const edition=useEdition();const graphics=useGraphicsSettings();
  const [character,setCharacter]=useState<CharacterId>(()=>(localStorage.getItem('avatar.character') as CharacterId)||'cobalt');
  const [voice,setVoice]=useState(()=>localStorage.getItem(VOICE_PREF)||'character'),[voiceBusy,setVoiceBusy]=useState(false),[voiceTested,setVoiceTested]=useState(false);
@@ -29,19 +30,23 @@ export function Onboarding(){
  const selectedVoice=voice==='character'||!voiceAvailable(voice)?selected.id:voice;
  const stopVoice=()=>{sampleGeneration.current++;speech.current?.stop();setVoiceBusy(false)};
  const sample=async()=>{if(voiceBusy){stopVoice();return}const generation=++sampleGeneration.current;setVoiceBusy(true);setVoiceTested(false);setMessage('Preparing voice…');try{speech.current||=new SpeechLipSyncController();await speech.current.speak({text:`Hi, I'm ${selected.name}. It's nice to meet you!`,emotion:'happy',voice:selectedVoice,engine:'native',onStart:()=>setMessage('Playing voice…')});if(generation===sampleGeneration.current){setVoiceTested(true);setMessage('Voice test complete.')}}catch(e){if(generation===sampleGeneration.current)setMessage(error(e))}finally{if(generation===sampleGeneration.current)setVoiceBusy(false)}};
- const refreshLicense=()=>void invoke<License>('license_status').then(setLicense).catch(e=>setMessage(error(e)));
+ const refreshLicense=()=>void invoke<License>('license_status').then(l=>{setLicense(l);if(l.edition)applyEdition(l.edition);void refreshEdition().catch(console.warn)}).catch(e=>setMessage(error(e)));
  const refresh=()=>invoke<Local>('local_model_status').then(setLocal).catch(e=>setMessage(error(e)));
- useEffect(()=>{if(!isTauri())return;void refresh();void invoke<Hotkeys>('get_shortcuts').then(setKeys).catch(()=>{});refreshLicense();const listener=listen('nookling-onboarding-opened',()=>{setStep('welcome');setMessage('');setBusy(false);setConnected(false);setCharacter((localStorage.getItem('avatar.character') as CharacterId)||'cobalt');setVoice(localStorage.getItem(VOICE_PREF)||'character');void refresh();refreshLicense();});return()=>{speech.current?.stop();void listener.then(unlisten=>unlisten())}},[]);
+ useEffect(()=>{if(!isTauri())return;void refresh();void invoke<Hotkeys>('get_shortcuts').then(setKeys).catch(()=>{});refreshLicense();const listener=listen<string|null>('nookling-onboarding-opened',event=>{setStep(event.payload==='local'?'local':'welcome');setMessage('');setBusy(false);setConnected(false);setAdvancedLocal(false);setProgress(0);setDownloading(false);setCharacter((localStorage.getItem('avatar.character') as CharacterId)||'cobalt');setVoice(localStorage.getItem(VOICE_PREF)||'character');void refresh();refreshLicense();});return()=>{speech.current?.stop();void listener.then(unlisten=>unlisten())}},[]);
  useEffect(()=>{if(!chars.some(c=>c.id===character))setCharacter('cobalt');if(voice!=='character'&&!voiceAvailable(voice))setVoice('character')},[edition]);
  const go=(next:Step)=>{stopVoice();setStep(next);setMessage('');setConnected(false);setKey('');};
  const run=async(fn:()=>Promise<void>)=>{setBusy(true);setMessage('');try{await fn();}catch(e){setMessage(error(e))}finally{setBusy(false)}};
  const select=async(id:string)=>{await invoke('select_ai_profile',{id});setChosenAi(id==='local'?'Local Qwen':id==='chatgpt'?'ChatGPT':id==='builtin'?'Built-in AI':step==='server'?'Your server':providers[provider].name);go('done')};
  const finish=()=>void run(async()=>{localStorage.setItem('avatar.character',selected.id);localStorage.setItem(VOICE_PREF,voiceAvailable(voice)?voice:'character');await invoke('finish_onboarding');});
  const cancel=()=>{stopVoice();void invoke('cancel_onboarding').catch(e=>setMessage(error(e)))};
- const activate=()=>run(async()=>{const result=await invoke<License>('redeem_license',{endpoint:license?.endpoint||licenseServer,code:code.trim()});setLicense(result);setCode('');setMessage(result.message)});
+ const activate=()=>run(async()=>{const result=await invoke<License>('redeem_license',{endpoint:license?.endpoint||licenseServer,code:code.trim()});setLicense(result);if(result.edition)applyEdition(result.edition);await refreshEdition();setCode('');setMessage(result.message)});
  const forward=()=>{switch(step){case 'welcome':go(edition.build==='community'?'character':'edition');break;case 'edition':go('character');break;case 'character':localStorage.setItem('avatar.character',selected.id);go('voice');break;case 'voice':localStorage.setItem(VOICE_PREF,voiceAvailable(voice)?voice:'character');go('graphics');break;case 'graphics':go('shortcuts');break;case 'shortcuts':void run(async()=>{setKeys(await invoke<Hotkeys>('save_shortcuts',{shortcuts:keys}));go('choose')});break;default:break}};
  const back=()=>{const previous:Partial<Record<Step,Step>>={edition:'welcome',character:edition.build==='community'?'welcome':'edition',voice:'character',graphics:'voice',shortcuts:'graphics',choose:'shortcuts',local:'choose',key:'choose',server:'choose',chatgpt:'choose',done:'choose'};go(previous[step]||'welcome')};
- const download=()=>run(async()=>{setProgress(0);const events=new Channel<{downloaded:number;total:number;file:string}>();events.onmessage=e=>{setProgress(Math.round(e.downloaded/e.total*100));setMessage(`Downloading Qwen · ${Math.round(e.downloaded/e.total*100)}%`)};const status=await invoke<Local>('download_local_model',{events});setLocal(status);setMessage('Model ready. Test to continue.');});
+ const download=()=>run(async()=>{
+  setConnected(false);setProgress(0);setDownloading(true);setMessage('Connecting to the model download.');
+  try{const events=new Channel<{downloaded:number;total:number;file:string}>();events.onmessage=e=>{setProgress(Math.round(e.downloaded/e.total*100));setMessage(`Downloading ${e.file.startsWith('mmproj-')?'vision projector':'language model'} · ${(e.downloaded/1e9).toFixed(2)} / ${(e.total/1e9).toFixed(2)} GB`)};setLocal(await invoke<Local>('download_local_model',{events}));}finally{setDownloading(false)}
+  setMessage('Download verified. Loading local AI for the first time…');await invoke('test_ai_profile',{id:'local'});setConnected(true);setMessage('Local AI replied successfully.');
+ });
  const configure=()=>run(async()=>{if(!local)return;setLocal(await invoke<Local>('configure_local_model',{model:local.model,projector:local.projector}));setMessage('Loading local model…');await invoke('test_ai_profile',{id:'local'});setConnected(true);setMessage('Local AI replied successfully.');});
  const save=()=>run(async()=>{const p=providers[provider];const isServer=step==='server';const id=crypto.randomUUID();let endpoint=isServer?server.trim():p.endpoint;if(isServer&&!endpoint.replace(/\/$/,'').endsWith('/chat/completions'))endpoint=endpoint.replace(/\/$/,'')+'/chat/completions';await invoke('save_ai_profile',{profile:{id,name:isServer?'My server':p.name,protocol:isServer?'openai':p.protocol,endpoint,model:isServer?serverModel.trim():model.trim(),stream:true,header:'',prefix:'',template:'',responsePath:''},apiKey:key,clearKey:false});setMessage('Verifying connection…');await invoke('test_ai_profile',{id});await select(id);});
  const connect=()=>run(async()=>{const status=await invoke<{installed:boolean;signedIn:boolean}>('chatgpt_status');if(!status.installed)throw Error('Connector is not installed. Use the complete installer.');if(!status.signedIn){setMessage('Sign in in your browser…');await invoke('connect_chatgpt');}setConnected(true);setMessage('ChatGPT connected.');});
@@ -69,11 +74,14 @@ export function Onboarding(){
      </div>}
      {step==='local'&&<div className="setup-glass">
       <div className="setup-stats"><span><HardDrive size={16}/>{local?.ramBytes?`${Math.round(local.ramBytes/1073741824)} GB RAM`:'Checking RAM'}</span><span><ShieldCheck size={16}/>{local?.runtimeReady?'Runtime ready':'Runtime missing'}</span>{!!local?.diskFreeBytes&&<span>{(local.diskFreeBytes/1073741824).toFixed(1)} GB free</span>}</div>
-      <label>GGUF model<input value={local?.model||''} onChange={e=>{setLocal({...local!,model:e.target.value,modelReady:false});setConnected(false)}} placeholder="Choose a .gguf path" disabled={busy}/></label>
-      <label>Vision projector (optional)<input value={local?.projector||''} onChange={e=>{setLocal({...local!,projector:e.target.value,projectorReady:false});setConnected(false)}} placeholder="Choose a matching mmproj path" disabled={busy}/></label>
-      <div className="setup-inline-actions">{!local?.modelReady&&<button className="setup-secondary" disabled={busy||!local?.runtimeReady} onClick={download}><HardDrive size={16}/> Download Qwen · 2.3 GB</button>}
-      <button className="setup-secondary" disabled={busy||!local?.model||!local?.runtimeReady} onClick={configure}>{busy?<LoaderCircle className="setup-spin" size={16}/>:<Check size={16}/>} Test local AI</button></div>
-      {progress>0&&progress<100&&<progress value={progress} max={100} aria-label="Model download progress"/>}
+      <div className="setup-local-pack"><div className="setup-local-pack-icon"><HardDrive size={25}/></div><div><h2>Qwen3-VL · Local AI</h2><p>No API key or subscription required. Download once and run privately on your PC.</p></div></div>
+      <div className="setup-local-ready"><span>{local?.modelReady?<Check size={15}/>:<HardDrive size={15}/>} {local?.modelReady?'Language model ready':'Language model · 1.83 GB'}</span><span>{local?.projectorReady?<Check size={15}/>:<ScanFace size={15}/>} {local?.projectorReady?'Vision projector ready':'Vision projector · 445 MB'}</span></div>
+      <div className="setup-inline-actions">{(!local?.modelReady||!local?.projectorReady)&&<button className="setup-secondary setup-download-model" disabled={busy||!local?.runtimeReady} onClick={download}>{downloading?<LoaderCircle size={16} className="setup-spin"/>:<HardDrive size={16}/>} {downloading?'Downloading…':'Download & set up · 2.28 GB'}</button>}
+      {(local?.modelReady||advancedLocal)&&<button className="setup-secondary" disabled={busy||!local?.model||!local?.runtimeReady} onClick={configure}>{busy&&!downloading?<LoaderCircle className="setup-spin" size={16}/>:<Check size={16}/>} Test local AI</button>}</div>
+      {downloading&&<div className="setup-download-progress"><progress value={progress} max={100} aria-label="Model download progress"/><span>{progress}%</span></div>}
+      {!local?.runtimeReady&&local&&<small>Local runtime missing. Install the complete Nookling setup before downloading.</small>}
+      <button className="setup-local-advanced" type="button" disabled={busy} aria-expanded={advancedLocal} onClick={()=>setAdvancedLocal(!advancedLocal)}><Settings2 size={15}/> {advancedLocal?'Hide advanced settings':'Use an existing GGUF model'}</button>
+      {advancedLocal&&<><label>GGUF model<input value={local?.model||''} onChange={e=>{setLocal({...local!,model:e.target.value,modelReady:false});setConnected(false)}} placeholder="Choose a .gguf path" disabled={busy}/></label><label>Vision projector (optional)<input value={local?.projector||''} onChange={e=>{setLocal({...local!,projector:e.target.value,projectorReady:false});setConnected(false)}} placeholder="Choose a matching mmproj path" disabled={busy}/></label></>}
      </div>}
      {step==='key'&&<div className="setup-glass">
       <div className="setup-provider-list">{providers.map((p,i)=><button key={p.name} aria-pressed={i===provider} className={i===provider?'selected':''} disabled={busy} onClick={()=>{setProvider(i);setModel(p.model);setKey('')}}>{p.name}</button>)}</div>

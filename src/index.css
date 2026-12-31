@@ -170,6 +170,25 @@ html[data-desktop="true"] #root {
 .custom-ai .ai-check{flex-direction:row;align-items:center;gap:6px}.custom-ai .ai-check input{width:13px;height:13px;cursor:pointer}
 .custom-ai button:disabled{opacity:.5;cursor:default}
 .ai-status {background:var(--wash);padding:7px;border-radius:7px;overflow-wrap:anywhere;user-select:text}
+.nookling-confirmation {position:fixed;inset:0;margin:auto;width:calc(100% - 34px);max-width:306px;max-height:calc(100% - 34px);padding:0;border:1px solid var(--line,#d7dee2);border-radius:19px;overflow:auto;background:linear-gradient(145deg,#fff 35%,var(--wash,#eef4f8));box-shadow:0 12px 42px #101f3c42;color:var(--ink,#1b2935);font:13px/1.45 "Segoe UI",sans-serif;animation:nookling-confirm-in .17s ease-out both}
+.nookling-confirmation::backdrop {background:#17233366;backdrop-filter:blur(4px)}
+.nookling-confirmation-content {padding:15px 16px 17px}
+.nookling-confirmation-brand {display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:17px}
+.nookling-confirmation-brand img {width:112px;height:31px;object-fit:contain;object-position:left center}
+.nookling-confirmation-brand button {display:grid;place-items:center;width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:#ffffffa0;color:var(--deep)}
+.nookling-confirmation-icon {width:43px;height:43px;border-radius:14px;display:grid;place-items:center;margin-bottom:11px;color:var(--deep);background:var(--wash);border:1px solid var(--line)}
+.nookling-confirmation-icon[data-danger=true] {color:#a63b40;background:#ffeded;border-color:#f0c9cc}
+.nookling-confirmation h2 {font-size:17px;font-weight:700;line-height:1.25;letter-spacing:-.025em;margin:0 0 7px;overflow-wrap:anywhere}
+.nookling-confirmation p {margin:0;color:#52606b;font-size:12px;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+.nookling-confirmation-actions {display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}
+.nookling-confirmation-actions button {min-height:35px;padding:7px 9px;border-radius:9px;font-size:12px;font-weight:650;line-height:1.2;cursor:pointer}
+.nookling-confirm-cancel {border:1px solid var(--line);background:#fff;color:var(--deep)}
+.nookling-confirm-accept {background:var(--deep);color:white;border:1px solid transparent}
+.nookling-confirm-accept[data-danger=true] {background:#b63c44;color:white}
+.nookling-confirm-accept[data-danger=true]:hover {background:#9d3037}
+.nookling-confirmation button:focus-visible {outline:2px solid var(--deep);outline-offset:2px}
+@keyframes nookling-confirm-in {from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.nookling-confirmation{animation:none}}
 .feature-settings textarea{resize:vertical;min-height:66px;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:7px;color:var(--deep);background:#fff;font:inherit}
 .feature-settings .feature-check{display:flex;flex-direction:row;align-items:center;gap:8px;min-height:30px}
 .feature-check input{width:16px;height:16px;accent-color:var(--deep)}
@@ -188,3 +207,14 @@ html[data-desktop="true"] #root {
 :root[data-high-contrast=true] :is(button,input,textarea,select):focus-visible{outline:3px solid #005fcc!important;outline-offset:2px}
 :root[data-large-text=true] :is(.companion-settings,.companion-settings label,.companion-settings small,.companion-settings button,.desktop-menu button,.bubble-text,.composer-composer input){font-size:14px!important}
 :root[data-reduced-motion=true] *{animation-duration:0.01ms!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}
+.nookling-updates .update-version {display:flex;align-items:center;justify-content:space-between;padding:12px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff09;}
+.nookling-updates .update-version small,.nookling-updates .settings-toggle small{display:block;margin-top:3px;opacity:.72;line-height:1.4;}
+.nookling-updates .settings-toggle{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;}
+.nookling-updates .settings-toggle input{accent-color:var(--avatar-accent);width:18px;height:18px;flex:none;}
+.nookling-updates .update-download progress{width:100%;height:8px;accent-color:var(--avatar-accent);}
+.nookling-updates .update-ready{display:flex;gap:8px;align-items:center;padding:10px;border-radius:10px;background:#78cfa51a;}
+.nookling-updates .settings-save{display:flex;align-items:center;justify-content:center;gap:8px;}
+.nookling-stream-caret{display:inline-block;width:2px;height:1em;vertical-align:-.16em;margin-left:3px;background:var(--character-ink);border-radius:2px;animation:nookling-caret 1s steps(2,start) infinite}
+@keyframes nookling-caret{50%{opacity:0}}
+.bubble-text{font-size:14px;line-height:1.55;letter-spacing:.005em}
+@media(prefers-reduced-motion:reduce){.nookling-stream-caret{animation:none}}

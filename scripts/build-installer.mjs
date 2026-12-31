@@ -30,4 +30,9 @@ fs.appendFileSync(part,Buffer.concat([str(mode),str(`v${version}-${id}`),str(ent
 for(const f of files){fs.appendFileSync(part,Buffer.concat([str(f.relative),number(f.size)]));await pipeline(fs.createReadStream(f.p),fs.createWriteStream(part,{flags:'a'}));}
 fs.appendFileSync(part,Buffer.concat([number(offset),Buffer.from('NOOKLING_EXE_V1!')]));
 if(fs.existsSync(dest))fs.unlinkSync(dest);fs.renameSync(part,dest);const verified=spawnSync(dest,['--verify'],{stdio:'inherit'});if(verified.status!==0)throw Error('Installer payload verification failed');console.log('Installer:',dest,Math.round(fs.statSync(dest).size/1e6)+' MB');
+// Keep each entry synchronized with the verified installer, including one-edition builds.
+const checksums=path.resolve('releases','INSTALLER-CHECKSUMS.txt');
+const entries=new Map((fs.existsSync(checksums)?fs.readFileSync(checksums,'utf8'):'').split(/\r?\n/).flatMap(line=>{const match=line.match(/^([a-f0-9]{64})  (Nookling AI (?:Community|Pro|Developer) Setup\.exe)$/i);return match?[[match[2],match[1].toLowerCase()]]:[]}));
+const sha=createHash('sha256');for await(const chunk of fs.createReadStream(dest))sha.update(chunk);entries.set(path.basename(dest),sha.digest('hex'));
+fs.writeFileSync(checksums,[...entries].filter(([name])=>fs.existsSync(path.join(output,name))).sort(([a],[b])=>a.localeCompare(b)).map(([name,hash])=>`${hash}  ${name}`).join('\n')+'\n');
 

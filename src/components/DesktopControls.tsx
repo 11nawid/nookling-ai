@@ -10,7 +10,7 @@ import { waterColors } from '../art/water';
 import { WaterPointer } from './WaterPointer';
 import CharacterPreview from './CharacterPreview';
 import { useCompanion, SettingsPanel } from './CompanionWindows';
-import { available, useEdition } from '../desktop/edition';
+import { available, useEdition, refreshEdition } from '../desktop/edition';
 
 interface Props {
   characterId: CharacterId; expression: Expression; paused: boolean;
@@ -105,15 +105,19 @@ export function OptionsWindow() {
   useEffect(() => {
     const port = new BroadcastChannel(channelName); channel.current = port;
     port.onmessage = ({data}) => {
-      if (data.open) { setProps(data.open); setPanel(data.settings ? 'settings' : 'menu'); }
+      if (data.open) { void refreshEdition().catch(console.warn);setProps(data.open); setPanel(data.settings ? 'settings' : 'menu'); }
       if (data.state) setProps(data.state);
     };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss(); };
+    const key = (e: KeyboardEvent) => {
+      // Escape belongs to an open settings confirmation, not the options window.
+      if (e.key === 'Escape' && !e.defaultPrevented && !document.querySelector('dialog[open]')) dismiss();
+    };
     const context = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest('input')) e.preventDefault(); };
     window.addEventListener('keydown', key); window.addEventListener('contextmenu', context);
     return () => { port.close(); window.removeEventListener('keydown', key); window.removeEventListener('contextmenu', context); };
   }, []);
   useEffect(() => {
+    void refreshEdition().catch(console.warn);
     panelRef.current?.querySelector<HTMLElement>('.desktop-menu button, [aria-pressed], header button')?.focus({preventScroll:true});
     if (panel==='settings') void desktopWindow().setSize(new LogicalSize(340,510)).then(()=>invoke('open_options')).catch(console.warn);
     else void desktopWindow().setSize(new LogicalSize(230,390)).catch(console.warn);
@@ -133,7 +137,7 @@ export function OptionsWindow() {
         <button onClick={() => send('composer')}><MessageCircle size={16}/>Chat<ChevronRight size={14}/></button>
         <button onClick={() => send('speak')}><Volume2 size={16}/>Speak<ChevronRight size={14}/></button>
         {(props.isSpeaking || props.isLoading) && <button onClick={() => send('stop')}><Square size={16}/>Stop speaking</button>}
-        <button onClick={() => setPanel('characters')}><UsersRound size={16}/>Characters<ChevronRight size={14}/></button>
+        <button onClick={() => {void refreshEdition().catch(console.warn);setPanel('characters')}}><UsersRound size={16}/>Characters<ChevronRight size={14}/></button>
         <button onClick={() => setPanel('expressions')}><Smile size={16}/>Expressions<ChevronRight size={14}/></button>
         <button onClick={() => send('pause')}>{props.paused ? <Play size={16}/> : <Pause size={16}/>} {props.paused ? 'Resume animations' : 'Pause animations'}{props.paused && <Check size={14}/>}</button>
         <button onClick={() => setPanel('size')}><Scaling size={16}/>Size<ChevronRight size={14}/></button>

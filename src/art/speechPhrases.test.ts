@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SpeechPhrases } from './speechPhrases';
+import { SpeechPhrases, normalizeSpeechText } from './speechPhrases';
 
 test('streams complete phrases without losing or duplicating words', async () => {
   const stream = new SpeechPhrases();
@@ -19,6 +19,19 @@ test('preserves abbreviations and decimal numbers', async () => {
 test('cancel releases a pending reader', async () => {
   const stream = new SpeechPhrases(); const pending = stream[Symbol.asyncIterator]().next(); stream.cancel();
   assert.equal((await pending).done, true);
+});
+
+test('voice preserves contractions and natural punctuation without reading decoration', () => {
+  assert.equal(normalizeSpeechText('“I’m fine!!” 😊 How about you? ;) (smiles)'), "I'm fine! How about you?");
+  assert.equal(normalizeSpeechText('**Settings:** choose [Local AI](https://example.com), then continue.'), 'Settings, choose Local AI, then continue.');
+  assert.equal(normalizeSpeechText('The number is 3.14, not 314.'), 'The number is 3.14, not 314.');
+});
+test('first complete sentence is available before AI finishes', async () => {
+  const stream = new SpeechPhrases(); const it = stream[Symbol.asyncIterator]();
+  stream.push("I'm doing well!");
+  assert.equal((await it.next()).value, "I'm doing well!");
+  stream.push(' How are you?'); stream.finish();
+  assert.equal((await it.next()).value, 'How are you?');
 });
 
 test('long streaming replies preserve all words when split into manageable phrases', async () => {

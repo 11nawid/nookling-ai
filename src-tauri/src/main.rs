@@ -6,6 +6,7 @@ mod edition;
 mod ai;
 mod custom_ai;
 mod local_ai;
+mod updates;
 mod chatgpt;
 mod shortcuts;
 #[path="community/licensing.rs"]
@@ -250,14 +251,14 @@ fn hide_bubble(app: tauri::AppHandle) {
 }
 
 #[tauri::command]
-fn open_onboarding(app:tauri::AppHandle)->Result<(),String>{
+fn open_onboarding(app:tauri::AppHandle,step:Option<String>)->Result<(),String>{
     let w=app.get_webview_window("onboarding").ok_or("Setup window unavailable")?;
     SETUP_ACTIVE.store(true, Ordering::SeqCst);
     let _ = app.emit("avatar-stop", ());
     for label in ["main", "options", "composer", "bubble"] { if let Some(p)=app.get_webview_window(label) { let _=p.hide(); } }
     let _=w.center();
     let _=w.set_ignore_cursor_events(false);
-    let _=w.emit("nookling-onboarding-opened", ());
+    let _=w.emit("nookling-onboarding-opened", step.filter(|s|s=="local"));
     w.show().map_err(|_|"Could not open Setup")?;
     w.set_focus().map_err(|_|"Could not focus Setup".into())
 }
@@ -283,8 +284,9 @@ fn cancel_onboarding(app:tauri::AppHandle)->Result<(),String>{
 #[tauri::command]
 fn onboarding_active()->bool{ setup_active() }
 fn main() {
+    if updates::forward_installed(){return;}
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, args, _| { if args.iter().any(|arg|arg=="--setup") { let _=open_onboarding(app.clone()); } else { restore(app); } }))
+        .plugin(tauri_plugin_single_instance::init(|app, args, _| { if args.iter().any(|arg|arg=="--setup") { let _=open_onboarding(app.clone(),None); } else { restore(app); } }))
         .invoke_handler(tauri::generate_handler![
             open_onboarding, finish_onboarding, cancel_onboarding, onboarding_active, edition::get_edition, edition::set_edition, licensing::license_status, licensing::activate_license, licensing::redeem_license, licensing::refresh_license, licensing::remove_license, memory::memory_status, memory::set_memory_enabled, memory::clear_memory, memory::memory_entries, backup::create_backup, backup::list_backups, backup::restore_backup, backup::import_backup, backup::open_backup_folder, diagnostics::developer_memory, desktop_cursor, toggle_composer, show_bubble, hide_bubble, hide_companion_panels, ai::avatar_chat, ai::cancel_avatar_chat, shortcuts::get_shortcuts, shortcuts::save_shortcuts,
             local_ai::local_model_status, local_ai::configure_local_model, local_ai::download_local_model, chatgpt::chatgpt_status, chatgpt::connect_chatgpt, custom_ai::get_ai_profiles, custom_ai::save_ai_profile, custom_ai::select_ai_profile, custom_ai::remove_ai_profile, custom_ai::test_ai_profile,
@@ -293,10 +295,11 @@ fn main() {
             desktop_ready,
             desktop_save_position,
             speech::synthesize_speech,
-            speech::cancel_speech
+            speech::cancel_speech, updates::update_status, updates::set_auto_updates, updates::check_updates, updates::apply_update
         ])
         .setup(|app| {
             licensing::initialize(app.handle());
+            updates::initialize(app.handle());
             shortcuts::start(app.handle().clone());
             let window = app
                 .get_webview_window("main")
@@ -304,7 +307,7 @@ fn main() {
             place_window(&window)?;
             let needs_setup=std::env::var_os("NOOKLING_SKIP_ONBOARDING").is_none() && (std::env::args().any(|arg|arg=="--setup") || data_folder(app.handle()).map(|p|!p.join("onboarding.done").exists()).unwrap_or(true));
             SETUP_ACTIVE.store(needs_setup, Ordering::SeqCst);
-            if needs_setup { open_onboarding(app.handle().clone())?; }
+            if needs_setup { open_onboarding(app.handle().clone(),None)?; }
             else if AVATAR_READY.load(Ordering::SeqCst) { restore(app.handle()); }
             let show = MenuItem::with_id(app, "show", "Show avatar", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit Nookling AI", true, None::<&str>)?;

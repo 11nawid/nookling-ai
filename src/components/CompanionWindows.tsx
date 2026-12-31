@@ -12,6 +12,7 @@ import { CustomAiPanel } from './CustomAiPanel';
 import { changeEdition, useEdition, available, subscribeEdition, type Edition } from '../desktop/edition';
 import { VoicePanel,LicensePanel,MemoryPanel,GraphicsPanel,ShortcutPanel,BackupPanel,DiagnosticsPanel } from './FeatureSettings';
 import { CHARACTERS } from '../art/characters';
+import {UpdatePanel,type UpdateState} from './UpdatePanel';
 
 type Message = {role:'user'|'assistant';content:string};
 type Mode = 'chat'|'read';
@@ -51,6 +52,9 @@ export function useCompanion(props:Live) {
     live.current.onStop(); state.current.busy=false; hide(); publish();
   };
   useEffect(()=>subscribeEdition(()=>{stop();histories.current={};}),[]);
+  // Never restart while a reply is generating, speaking or being displayed.
+  // Native code also checks composer/settings/setup window visibility.
+  useEffect(()=>{let applying=false,idleSince=Date.now();const poll=async()=>{if(state.current.busy||state.current.speaking||state.current.reply?.visible){idleSince=Date.now();return}if(applying||Date.now()-idleSince<30_000)return;try{const u=await invoke<UpdateState>('update_status');if(u.auto&&u.managed&&u.phase==='ready'){applying=true;await invoke('apply_update',{automatic:true});}}catch{/* retry after the next idle interval */}finally{applying=false;}};const interval=setInterval(()=>void poll(),6000);return()=>clearInterval(interval)},[]);
   const start=async(text:string,mode:Mode)=>{
     text=text.trim().slice(0,mode==='read'?500:1000);
     if(!text||state.current.busy)return;
@@ -59,6 +63,7 @@ export function useCompanion(props:Live) {
     const phrases=new SpeechPhrases(); activePhrases.current=phrases;
     state.current.busy=true;
     state.current.reply={id,text:mode==='read'?text:'',loading:mode==='chat',visible:true,side:'right'};
+    if(mode==='chat')live.current.onExpression(interpretMessage(text).expression);
     publish();
     let speechFailure: unknown;
     // Begin the audio pipeline immediately; it waits for a complete, speakable phrase.
@@ -163,11 +168,11 @@ export function BubbleWindow(){
   return <div className={'companion-surface bubble-surface bubble-'+reply.side} style={theme(state.character)}>
     <section className={'companion-bubble'+(reply.closing?' bubble-closing':'')} key={reply.id} aria-live="polite">
       <button className="companion-icon bubble-close" aria-label="Close reply" title="Close reply" onClick={close}><X size={14}/></button>
-      <div ref={textRef} title={state.error||undefined} className={'bubble-text'+(reply.error?' bubble-error':'')}>{reply.text||<span className="typing-dots"><i/><i/><i/></span>}</div>
+      <div ref={textRef} title={state.error||undefined} className={'bubble-text'+(reply.error?' bubble-error':'')}>{reply.text?<>{reply.text.replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/\*\*|__|`/g,'')}{reply.loading&&<span className="nookling-stream-caret" aria-hidden="true"/>}</>:<span className="typing-dots"><i/><i/><i/></span>}</div>
     </section>
   </div>
 }
-type SettingsPage='main'|'ai'|'voice'|'license'|'memory'|'graphics'|'shortcuts'|'backup'|'diagnostics';
+type SettingsPage='main'|'ai'|'voice'|'license'|'memory'|'graphics'|'shortcuts'|'backup'|'diagnostics'|'updates';
 export function SettingsPanel(){
  const edition=useEdition();
  const [page,setPage]=useState<SettingsPage>('main');
@@ -180,6 +185,7 @@ export function SettingsPanel(){
  if(page==='graphics')return <GraphicsPanel back={back}/>;
  if(page==='shortcuts')return <ShortcutPanel back={back}/>;
  if(page==='backup')return <BackupPanel back={back}/>;
+ if(page==='updates')return <UpdatePanel back={back}/>;
  if(page==='diagnostics'&&edition.permissions.includes('diagnostics'))return <DiagnosticsPanel back={back}/>;
  const entry=(id:SettingsPage,label:string)=> <button className="settings-switch ai-settings-entry" onClick={()=>setPage(id)}>{label}<span>›</span></button>;
  return <div className="companion-settings">
@@ -188,7 +194,7 @@ export function SettingsPanel(){
  {edition.build==='developer'&&<><label>Preview edition<select disabled={!edition.permissions.includes('editionSwitch')} value={edition.mode} onChange={e=>void changeEdition(e.target.value as Edition).catch(e=>setStatus(String(e)))}><option value="developer">Developer</option><option value="community">Community</option><option value="pro">Pro</option><option value="tester">Tester</option></select></label><small>{edition.permissions.includes('editionSwitch')?'Private Developer preview. Customer editions retain activation requirements.':'Activate a Developer license with preview access to switch modes.'}</small></>}
  {entry('voice','Voices')}{(edition.permissions.includes('customAi')||edition.permissions.includes('builtinAi'))&&entry('ai','Custom AI')}
  {edition.permissions.includes('memory')&&entry('memory','Long-term memory')}
- <button className="settings-switch ai-settings-entry" onClick={()=>void invoke('open_onboarding').catch(e=>setStatus(String(e)))}>Setup wizard<span>›</span></button>{entry('graphics','Graphics & accessibility')}{entry('shortcuts','Keyboard shortcuts')}{entry('backup','Backup & migration')}
+ <button className="settings-switch ai-settings-entry" onClick={()=>void invoke('open_onboarding').catch(e=>setStatus(String(e)))}>Setup wizard<span>›</span></button>{entry('graphics','Graphics & accessibility')}{entry('shortcuts','Keyboard shortcuts')}{entry('backup','Backup & migration')}{entry('updates','Updates')}
  {edition.permissions.includes('diagnostics')&&entry('diagnostics','Developer diagnostics')}
  <label className="settings-duration">Hide reply after<select value={prefs.seconds} onChange={e=>{const next={...prefs,seconds:Number(e.target.value)};setPrefs(next);localStorage.setItem(PREF,JSON.stringify(next))}}><option value="6">6s</option><option value="12">12s</option><option value="20">20s</option><option value="40">40s</option></select></label>
  {status&&<small role="status">{status}</small>}

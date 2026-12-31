@@ -25,10 +25,12 @@ Nookling AI is a local-first Windows desktop companion. Your avatar follows your
 
 1. Download the latest verified Community release from [GitHub Releases](https://github.com/11nawid/nookling-ai/releases), if available.
 2. Open the Windows installer. A graphical progress window installs the bundled runtimes without a console window. Windows 11 x64 and WebView2 are the target platform.
-3. Follow the setup wizard: choose your character, test its voice, adjust graphics and accessibility, and set keyboard shortcuts. Then choose Local Qwen (download the official Qwen model in Setup, or point to a compatible GGUF and optionally its matching vision projector), ChatGPT sign-in, API key, or own server. Test your connection before continuing.
+3. Follow the setup wizard: choose your character, test its voice, adjust graphics and accessibility, and set keyboard shortcuts. Choose **Local Qwen → Download & set up** for free local AI, or choose ChatGPT sign-in, API key, or your own server. Existing GGUF files can still be selected under advanced settings.
 4. Finish setup to launch your avatar. Double-click it to chat, right-click for characters and settings, and reopen the Setup wizard from Settings whenever you need it.
 
-The complete installer includes the local speech runtime, not the large Qwen GGUF model files (about 2.3 GB). Setup downloads the pinned official Qwen files and checks both SHA-256 hashes before saving them. The selected provider must be available; external APIs and ChatGPT/Codex usage are subject to their terms, limits and costs. The installer is unsigned until publisher signing is completed.
+The complete installer includes the local speech and AI runtimes, not the large Qwen GGUF model files (about 2.28 GB). Setup downloads the pinned Qwen language model and vision projector from the [Nookling local model pack](https://huggingface.co/afnawid/nookling-local-ai), with the original Qwen release as a fallback. It checks both SHA-256 hashes, saves them in Nookling's local data directory, and tests local inference automatically. A Hugging Face account is not needed, and the model can run offline after setup. You can also open the local-model installer from Settings → Custom AI → Local Qwen. The selected provider must be available; external APIs and ChatGPT/Codex usage are subject to their terms, limits and costs. The installer is unsigned until publisher signing is completed.
+
+Starting with 0.2.0, installed Community copies check the official GitHub release for signed updates, download a matching update in the background, verify its edition, version, size and SHA-256, and restart when Nookling is idle. Settings → Updates lets you disable automatic updates or check manually. Your previous app installation and local models/settings are preserved. Older copies need to install this baseline once. Update package signatures are separate from Windows Authenticode signing.
 
 ## Build from source
 

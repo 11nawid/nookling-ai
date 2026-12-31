@@ -7,7 +7,7 @@ fn denied() -> Result<Value, String> { Err("Community does not support license a
 #[tauri::command]
 pub fn license_status(app: AppHandle) -> Value {
     let _ = app;
-    json!({"build":"community","active":false,"role":"community","deviceId":"","licenseId":null,"expiresAt":null,"leaseUntil":null,"online":false,"endpoint":"","message":"Community is always free"})
+    json!({"edition":crate::edition::get_edition(),"build":"community","active":false,"role":"community","deviceId":"","licenseId":null,"expiresAt":null,"leaseUntil":null,"online":false,"endpoint":"","message":"Community is always free"})
 }
 #[tauri::command]
 pub async fn activate_license(app: AppHandle, token: String) -> Result<Value, String> { let _ = (app, token); denied() }
